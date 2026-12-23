@@ -4,6 +4,7 @@ import { createEffects, MAX_BITS } from '../js/art/effects.js';
 import { KINDS, SPECIALS } from '../js/engine.js';
 import { FLOORS } from '../js/floors.js';
 import { createAtlas, iconOf } from '../js/art/pieces.js';
+import { PAINT_5 } from '../js/art/ornaments-5.js';
 
 // 그림은 브라우저 캡처로 본다. 여기서는 규칙(상한, 끝남, 움직임 줄이기, 상태 복구)만 확인한다
 function fakeCtx() {
@@ -79,6 +80,14 @@ test('아홉 층의 장식 54종과 장치, 도구가 모두 그림을 가진다
   for (const what of [...names, ...SPECIALS, ...devices]) assert.equal(iconOf(what, 40).width, 40, what);
   for (const { set } of FLOORS) for (const what of [...KINDS, ...SPECIALS, 'aurora']) iconOf(what, 40, set);
   assert.throws(() => iconOf('없는 그림', 40), /모르는 그림/);
+});
+test('9층은 산타의 출발장 장식 여섯이고 옛 전망대 그림은 남지 않는다', () => {
+  assert.deepEqual(FLOORS[8].set, ['santahat', 'sack', 'jingle', 'letter', 'dodam', 'sleigh']);
+  for (const name of FLOORS[8].set) assert.equal(typeof PAINT_5[name], 'function', name);
+  for (const old of ['rocket', 'planet', 'sun', 'comet', 'telescope', 'nebula']) {
+    assert.ok(!(old in PAINT_5), old);
+    assert.throws(() => iconOf(old, 40), /모르는 그림/);
+  }
 });
 test('도장첩은 모든 조각과 칸을 그리고 save/restore 짝이 맞는다', () => {
   for (const { set } of FLOORS) {

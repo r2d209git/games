@@ -1,7 +1,7 @@
 // 마을의 큰 트리. 트리 좌표는 y=0이 꼭대기, 화면 y = 트리 y - scroll. scroll은 scrollFor로 구한다.
 import { C, clamp, lerp, smooth, random, mix, rgba, layer, glow, canvasOf, scaleOf, traceBox, path, oval, box, poly, blob, solid, line, snowfall } from './scene-kit.js';
 import { FLOORS, floorOf } from '../floors.js';
-import { LOOKS, paintClimb, drawClimbLife, paintFog, drawFogEdge } from './climb.js';
+import { LOOKS, paintClimb, drawClimbLife, paintFog, drawFogEdge, drawOrbit } from './climb.js';
 
 const TOTAL = 40;
 const CROWN = 236;        // 꼭대기부터 첫 가지까지: 노치·상단 바 자리 + 큰 별
@@ -211,7 +211,7 @@ function paintBulb(ctx, n, r, color, on) {
 }
 const starForm = (R) => path((p) => { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, q = i % 2 ? R * 0.52 : R; p[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } p.closePath(); });
 function drawStar(ctx, x, y, R, on, t) {
-  glow(ctx, x, y, R * (3.2 + on * 1.6), C.lamp, 0.1 + on * (0.75 + Math.sin(t * 1.6) * 0.08));
+  glow(ctx, x, y, R * 1.8, C.lamp, on * (0.12 + Math.sin(t * 1.6) * 0.1)); // 큰 번짐은 트리 층에 구워져 있다
   ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; const base = mix('#7c7566', '#ffcf6b', on), form = starForm(R);
   line(ctx, base, R * 0.24, (c) => { for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, q = i % 2 ? R * 0.52 : R; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); });
   solid(ctx, form, base, { d: 2.6 });
@@ -235,17 +235,26 @@ export function drawTown(ctx, w, h, t, { lit = 0, total = TOTAL, current = null,
   strip(ctx, climbLayer(ctx, w, s, bands, { reached, height, ground }), { x: 0, w, height, view });
   drawClimbLife(ctx, w, s.W, bands, t, { reached, view });
   if (view.bottom > height) { ctx.fillStyle = '#dbe2e6'; ctx.fillRect(0, height - 6, w, view.bottom - height + 6); } // 끝을 넘겨 끌 때
-  drawTree(ctx, w, s, { lit, total, height, view });
+  drawTree(ctx, w, s, { lit, total, current, reached, bands, height, view });
   if (view.bottom > ground - VILLAGE_TOP) drawVillage(ctx, w, ground, height, s, { lit, share, t });
-  for (let n = 1; n <= total; n++) { const b = bulbAt(n, w, total); if (b.y < view.top - 90 || b.y > view.bottom + 90) continue; drawBulb(ctx, n, b.x, b.y, r, n <= lit ? 'lit' : n === current ? 'now' : 'off', t); }
-  drawFog(ctx, w, bands, reached, height, view, t);
-  drawStar(ctx, w / 2, STAR_Y, clamp(s.W * 0.1, 34, 50), lit >= total ? 1 : 0.12 + share * 0.25, t); // 별은 안개 위로 늘 비친다
+  for (let n = 1; n <= total; n++) { if (inFog(n, { lit, current, reached })) continue; const b = bulbAt(n, w, total); if (b.y < view.top - 90 || b.y > view.bottom + 90) continue; drawBulb(ctx, n, b.x, b.y, r, n <= lit ? 'lit' : n === current ? 'now' : 'off', t); }
+  if (reached < bands.length && view.top < bands[reached].bottom + 60 && view.bottom > bands[reached].bottom - 80) drawFogEdge(ctx, w, bands[reached].bottom, LOOKS[reached].mist, t);
+  if (view.top < CROWN) { // 별은 안개 위로 늘 비친다
+    const R = starSize(s), done = lit >= total;
+    if (done) drawOrbit(ctx, w / 2, STAR_Y, R, t, false);
+    drawStar(ctx, w / 2, STAR_Y, R, starLight(lit, total), t);
+    if (done) drawOrbit(ctx, w / 2, STAR_Y, R, t, true);
+  }
   ctx.translate(0, scroll);
   const { fall } = LOOKS[middle.id - 1];
   snowfall(ctx, { y: -10, w, h: h + 20 }, t, { ...fall, n: clamp(Math.round(((w * h) / 9000) * fall.much), 8, 170), fall: fall.speed });
   ctx.restore();
 }
 const bulbRadius = (s) => clamp(s.W * 0.043, 15, 21);
+const starSize = (s) => clamp(s.W * 0.1, 34, 50);
+const starLight = (lit, total) => (lit >= total ? 1 : 0.12 + clamp(lit / total, 0, 1) * 0.25);
+/** 아직 못 간 층의 꺼진 전구. 안개와 함께 트리 층에 굽고 따로 그리지 않는다 */
+const inFog = (n, { lit, current, reached }) => n > lit && n !== current && (floorOf(n)?.id ?? 1) > reached;
 const SKY_END = '#090a22';
 const WIDE = 640, SOFT = 1; // 넓은 화면의 배경은 1배로 구워 메모리를 아낀다
 /** 트리만큼 긴 층에서 화면에 보이는 토막만 옮긴다 */
@@ -254,22 +263,20 @@ function strip(ctx, canvas, { x, w, height, view }) {
   if (y1 > y0) ctx.drawImage(canvas, 0, y0 * k, canvas.width, (y1 - y0) * k, x, y0, w, y1 - y0);
 }
 function climbLayer(ctx, w, s, bands, { reached, height, ground }) {
-  return layer(ctx, 'climb', reached, w, height, (g) => { paintClimb(g, w, s.W, bands, { reached, ground }); paintGround(g, w, ground, height); }, w > WIDE ? SOFT : undefined);
+  return layer(ctx, 'climb', reached, w, height, (g) => { paintClimb(g, w, s.W, bands, { reached, ground }); paintGround(g, w, ground, height); if (reached < bands.length) paintFog(g, w, bands, reached); }, w > WIDE ? SOFT : undefined);
 }
-// 아직 못 간 층은 그 층의 빛깔이 도는 옅은 안개 속에 있다
-function drawFog(ctx, w, bands, reached, height, view, t) {
-  if (reached >= bands.length) return;
-  const edge = bands[reached].bottom;
-  if (view.top > edge + 60) return;
-  strip(ctx, layer(ctx, 'fog', reached, 64, height, (g) => paintFog(g, 64, bands, reached), SOFT), { x: 0, w, height, view });
-  if (view.bottom > edge - 80) drawFogEdge(ctx, w, edge, LOOKS[reached].mist, t);
-}
-// 트리는 한 번만 그리고, 켜진 수가 바뀔 때는 그 위에 불빛만 새로 얹는다. 화면에는 보이는 만큼만 옮긴다.
-function drawTree(ctx, w, s, { lit, total, height, view }) {
-  const treeW = Math.min(w, s.W + 160), treeX = (w - treeW) / 2;
-  const glowing = layer(ctx, 'treeLit', `${lit}/${total}`, treeW, height, (g) => {
+// 트리는 한 번만 그리고, 켜진 수가 바뀔 때는 그 위에 불빛과 안개만 새로 얹는다. 화면에는 보이는 만큼만 옮긴다.
+// 안개는 배경과 트리에 따로 굽는다: 트리에는 이미 칠한 곳에만(source-atop) 얹어 한 장을 덮은 것과 같은 빛이 된다.
+function drawTree(ctx, w, s, { lit, total, current, reached, bands, height, view }) {
+  const treeW = Math.min(w, s.W + 160), treeX = (w - treeW) / 2, r = bulbRadius(s);
+  const glowing = layer(ctx, 'treeLit', `${lit}/${total}|${current}|${reached}`, treeW, height, (g) => {
     g.drawImage(layer(ctx, 'tree', total, treeW, height, (q) => { q.translate(-treeX, 0); paintTree(q, s, total); }), 0, 0, treeW, height);
-    for (let n = 1; n <= Math.min(lit, total); n++) { const b = bulbAt(n, w, total); glow(g, b.x - treeX, b.y, bulbRadius(s) * 3.5, colorOf(n), 0.52); }
+    for (let n = 1; n <= total; n++) {
+      const b = bulbAt(n, w, total);
+      if (n <= lit) glow(g, b.x - treeX, b.y, r * 3.5, colorOf(n), 0.52); else if (inFog(n, { lit, current, reached })) drawBulb(g, n, b.x - treeX, b.y, r, 'off', 0);
+    }
+    if (reached < bands.length) { g.save(); g.globalCompositeOperation = 'source-atop'; paintFog(g, treeW, bands, reached); g.restore(); }
+    const on = starLight(lit, total); glow(g, treeW / 2, STAR_Y, starSize(s) * (3.2 + on * 1.6), C.lamp, 0.1 + on * 0.7);
   });
   strip(ctx, glowing, { x: treeX, w: treeW, height, view });
 }

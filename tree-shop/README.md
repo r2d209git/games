@@ -33,4 +33,4 @@ node tools/balance.mjs --games 400      # 판마다 봇의 승률
 
 ## 음악
 
-Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 마을 "Frost Waltz", 1층부터 "Divertimento K131", "Winter Chimes", "Up on a Housetop", "Suave Standpipe", "Daily Beetle", "Fairytale Waltz", "Enchanted Journey", "The Snow Queen", "Dance of the Sugar Plum Fairy". 길이와 음량을 다듬었다. **출처 표시는 라이선스 조건이므로 이 절과 설정 화면의 표시를 지우지 않는다.** 그림과 효과음은 모두 코드로 만들었다.
+Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 마을 "Frost Waltz", 1층부터 "Divertimento K131", "Winter Chimes", "Up on a Housetop", "Suave Standpipe", "Daily Beetle", "Fairytale Waltz", "Enchanted Journey", "The Snow Queen", "Jingle Bells". 길이와 음량을 다듬었다. **출처 표시는 라이선스 조건이므로 이 절과 설정 화면의 표시를 지우지 않는다.** 그림과 효과음은 모두 코드로 만들었다.

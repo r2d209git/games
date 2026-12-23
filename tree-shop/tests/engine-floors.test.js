@@ -1,4 +1,4 @@
-// 층의 장치: 코코아 배달, 벨트, 등불, 오로라, 눈더미, 별자리
+// 층의 장치: 코코아 배달, 벨트, 등불, 오로라, 눈더미, 별길
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KINDS, allSwaps, createGame, findGroups, findMove, swap, tap, useTool } from '../js/engine.js';
@@ -143,8 +143,8 @@ test('눈더미: 벨트 줄로는 번지지 않는다', () => {
   assert.equal(steps(match(s), 'drift').length, 0);
 });
 
-// ---- 별자리
-test('별자리: 그려진 장식을 그 자리에서 치워야 켜진다', () => {
+// ---- 별길
+test('별길: 그려진 장식을 그 자리에서 치워야 켜진다', () => {
   for (const [mark, lit] of [['5', true], ['1', false]]) {
     const [step] = steps(match(board({ [at(2, 3)]: mark }, { goals: goal('star', 1), put: LINE })), 'clear');
     assert.deepEqual(step.marks, lit ? [at(2, 3)] : []);

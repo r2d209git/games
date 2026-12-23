@@ -1,80 +1,9 @@
-// 동물 손님 여덟. (x, y)는 그림 한가운데, size는 한 변. 안에서는 -50~50 칸에 그린다.
+// 손님 열. 여기에는 동물 여덟이 있고, 얼굴·옷을 그리는 붓과 도담이·산타는 customers-2.js에 있다. (x, y)는 그림 한가운데, size는 한 변. 안에서는 -50~50 칸에 그린다.
 import { C, canvasOf, scaleOf, path, oval, box, poly, blob, solid, line } from './scene-kit.js';
+import { eyes, mouth, cheeks, tear, shoulders, scarf, pompom, beanie, pair, LATE_FIGURES } from './customers-2.js';
 
 const TAU = Math.PI * 2;
 const INK = C.ink;
-
-// ── 얼굴 ──
-function eyes(ctx, { gap, y, r = 3.4 }, mood, blink) {
-  for (const s of [-1, 1]) {
-    const x = s * gap;
-    if (mood === 'happy') {
-      line(ctx, INK, 2.4, (c) => c.arc(x, y + 1.5, r * 1.05, Math.PI * 1.08, Math.PI * 1.92));
-      continue;
-    }
-    if (blink) { line(ctx, INK, 2.2, (c) => { c.moveTo(x - r, y); c.lineTo(x + r, y); }); continue; }
-    ctx.fillStyle = INK;
-    ctx.fill(oval(x, y, r, r * 1.18));
-    ctx.fillStyle = '#fff6e2';
-    ctx.fill(oval(x - r * 0.3, y - r * 0.45, r * 0.34));
-    if (mood === 'sad') line(ctx, INK, 1.8, (c) => { c.moveTo(x + s * (r + 1.6), y - r - 1.6); c.lineTo(x - s * (r - 0.6), y - r - 4.6); });
-  }
-}
-function mouth(ctx, x, y, mood, wide = 4.6) {
-  if (mood === 'happy') {
-    const open = path((p) => { p.moveTo(x - wide, y); p.quadraticCurveTo(x, y + 1.6, x + wide, y); p.quadraticCurveTo(x + wide * 0.7, y + 7.5, x, y + 7.5); p.quadraticCurveTo(x - wide * 0.7, y + 7.5, x - wide, y); p.closePath(); });
-    ctx.fillStyle = '#6d2430'; ctx.fill(open);
-    ctx.save(); ctx.clip(open); ctx.fillStyle = '#e88374'; ctx.fill(oval(x, y + 7.6, wide * 0.7, 3)); ctx.restore();
-  } else if (mood === 'sad') line(ctx, INK, 1.9, (c) => c.arc(x, y + 5.4, wide * 0.72, Math.PI * 1.15, Math.PI * 1.85));
-  else line(ctx, INK, 1.8, (c) => { c.moveTo(x - wide * 0.8, y + 0.4); c.quadraticCurveTo(x - wide * 0.4, y + 3.2, x, y + 0.6); c.quadraticCurveTo(x + wide * 0.4, y + 3.2, x + wide * 0.8, y + 0.4); });
-}
-function cheeks(ctx, gap, y, mood, color = '#e4705f') {
-  ctx.save();
-  ctx.globalAlpha *= mood === 'happy' ? 0.62 : mood === 'sad' ? 0.16 : 0.34;
-  ctx.fillStyle = color;
-  for (const s of [-1, 1]) ctx.fill(oval(s * gap, y, 4.6, 3.1));
-  ctx.restore();
-}
-function tear(ctx, x, y, t) {
-  const f = (t * 0.55) % 1;
-  ctx.save();
-  ctx.globalAlpha *= f < 0.75 ? 1 : (1 - f) * 4;
-  ctx.fillStyle = '#9fd3ee';
-  ctx.fill(path((p) => { const Y = y + f * 9; p.moveTo(x, Y - 4); p.quadraticCurveTo(x + 3.4, Y + 1, x, Y + 2.6); p.quadraticCurveTo(x - 3.4, Y + 1, x, Y - 4); }));
-  ctx.restore();
-}
-
-// ── 옷 ──
-const shoulders = (w, top = 22) => path((p) => {
-  p.moveTo(-w, 49); p.bezierCurveTo(-w, top + 6, -w * 0.62, top, 0, top); p.bezierCurveTo(w * 0.62, top, w, top + 6, w, 49);
-  p.quadraticCurveTo(0, 52, -w, 49); p.closePath();
-});
-function scarf(ctx, color, stripe, { w = 20, y = 23, h = 10, tail = 1 } = {}) {
-  const hang = blob([tail * 7, y + 1], [tail * 17, y + 2], [tail * 18, y + 21], [tail * 9, y + 23]);
-  solid(ctx, hang, color, { d: 1.4 });
-  if (stripe) { ctx.save(); ctx.clip(hang); for (const k of [11, 17]) line(ctx, stripe, 2.8, (c) => { c.moveTo(tail * 2, y + k); c.lineTo(tail * 24, y + k + 1); }); ctx.restore(); }
-  const wrap = path((p) => { p.moveTo(-w, y - 2); p.quadraticCurveTo(0, y + 7, w, y - 2); p.quadraticCurveTo(w + 4, y + h * 0.5, w - 2, y + h - 1); p.quadraticCurveTo(0, y + h + 7, -w + 2, y + h - 1); p.quadraticCurveTo(-w - 4, y + h * 0.5, -w, y - 2); p.closePath(); });
-  solid(ctx, wrap, color, { d: 1.6 });
-  if (!stripe) return;
-  ctx.save(); ctx.clip(wrap);
-  for (let x = -w + 5; x < w; x += 10) line(ctx, stripe, 3, (c) => { c.moveTo(x - 1, y - 3); c.lineTo(x + 1.5, y + h + 8); });
-  ctx.restore();
-}
-function pompom(ctx, x, y, r, color) {
-  ctx.fillStyle = color;
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; ctx.fill(oval(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.48)); }
-  solid(ctx, oval(x, y, r * 0.82), color, { d: 1, rim: 0.5, shade: 0.14 });
-}
-function beanie(ctx, { x = 0, y, w, h, color, band, pom, rot = 0 }) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  const dome = path((p) => { p.moveTo(-w, 0); p.bezierCurveTo(-w, -h * 1.15, w, -h * 1.15, w, 0); p.closePath(); });
-  solid(ctx, dome, color, { d: 1.7 });
-  ctx.save(); ctx.clip(dome); for (const k of [-0.5, 0, 0.5]) line(ctx, 'rgba(43,22,30,.16)', 1.4, (c) => { c.moveTo(k * w * 1.3, 0); c.quadraticCurveTo(k * w * 1.1, -h * 0.6, 0, -h); }); ctx.restore();
-  if (pom) pompom(ctx, 0, -h * 0.92, w * 0.32, pom);
-  solid(ctx, box(-w - 2, -4, w * 2 + 4, 8, 4), band, { d: 1.2 });
-  ctx.restore();
-}
-const pair = (ctx, draw) => { for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); draw(s); ctx.restore(); } };
 
 // ── 손님. m = { mood, blink, droop(0|1), wave(-1~1 되풀이 몸짓) } ──
 const FIGURES = {
@@ -209,13 +138,14 @@ const FIGURES = {
     solid(ctx, box(-14, -3, 28, 7, 3.5), '#f3f0e6', { d: 1 }); pompom(ctx, 1.6, -22, 4.4, '#f3f0e6'); ctx.restore();
     scarf(ctx, '#3f6ea0', '#a9cfe4', { w: 21, y: 21, h: 12 });
   },
+  ...LATE_FIGURES,
 };
 export const CUSTOMERS = Object.keys(FIGURES);
-const TEAR_AT = { rabbit: [15, 8], bear: [18, 5], fox: [17, 6], owl: [21, 8], penguin: [14, 2], hedgehog: [15, 11], deer: [15, 5], mouse: [14, 9] };
+const TEAR_AT = { rabbit: [15, 8], bear: [18, 5], fox: [17, 6], owl: [21, 8], penguin: [14, 2], hedgehog: [15, 11], deer: [15, 5], mouse: [14, 9], dodam: [15, 11], santa: [11.5, 8] };
 
 // 몸짓을 FRAMES장으로 나눠 처음 쓸 때 한 번씩 그려 둔다. 최근 손님·크기 KEEP가지만 남긴다.
-const MOVERS = new Set(['fox', 'penguin', 'hedgehog', 'mouse']); // wave로 몸을 움직이는 손님. 나머지는 한 장이면 된다
-const FRAMES = 12, KEEP = 8, ROOM = 1.3, LOOP = { happy: 0.9, wait: 3.6, sad: 5 };
+const MOVERS = new Set(['fox', 'penguin', 'hedgehog', 'mouse', 'dodam', 'santa']); // wave로 몸을 움직이는 손님. 나머지는 한 장이면 된다
+const FRAMES = 12, KEEP = 10, ROOM = 1.3, LOOP = { happy: 0.9, wait: 3.6, sad: 5 };
 const books = new Map();
 function pose(ctx, id, size, mood, blink, t) {
   const px = Math.ceil(size * scaleOf(ctx) * ROOM), key = `${id}|${px}`, book = books.get(key) ?? new Map();

@@ -112,6 +112,7 @@ summary::before { content: '＋'; margin-right: 6px; } details[open] summary::be
 @media (orientation: landscape) and (max-height: 560px) {
   .shop { flex-direction: row; align-items: stretch; padding: 8px calc(var(--side) + 8px); }
   .counter, .bench { flex-direction: column; width: 124px; margin: 0; justify-content: center; }
+  .tip { animation: tip-away .4s 5s forwards; } @keyframes tip-away { to { opacity: 0; } }
   .counter { padding: 6px; } .goals { flex: none; } .shelf-box { margin: 0 8px; }
   .bench { flex-flow: row wrap; align-content: center; width: 138px; }
   .card { width: min(100%, 460px); padding-top: 18px; } .card .guest { width: 84px !important; height: 84px !important; }

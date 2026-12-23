@@ -2,12 +2,13 @@
 import { clamp, layer, wash } from './scene-kit.js';
 import { alleyShop, pond, wrapRoom } from './places-1.js';
 import { cafe, workshop, lanternAlley } from './places-2.js';
-import { auroraHill, lodge, observatory } from './places-3.js';
+import { auroraHill, lodge } from './places-3.js';
+import { launchPad } from './places-4.js';
 
 const BAR_STEP = 160;  // 주소창이 접히며 높이가 조금 바뀌어도 다시 그리지 않게 올림하는 단위
 const LOW = 560;       // 이보다 낮은 가로 화면은 눕힌 휴대폰: 머리판이 왼쪽, 도구가 오른쪽에 선다
 // 장소마다 back(위에 붙는 정적인 뒤), front(바닥에 붙는 정적인 앞), live(움직이는 것)
-const PLACES = [alleyShop, pond, wrapRoom, cafe, workshop, lanternAlley, auroraHill, lodge, observatory];
+const PLACES = [alleyShop, pond, wrapRoom, cafe, workshop, lanternAlley, auroraHill, lodge, launchPad];
 
 /** 장소들이 함께 쓰는 자리표. L·R은 양옆 볼거리의 가운데, u는 물건 크기 배율 */
 function plan(w, h) {

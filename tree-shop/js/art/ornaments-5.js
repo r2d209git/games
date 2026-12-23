@@ -1,4 +1,4 @@
-// 8층 눈보라 산장, 9층 별빛 전망대
+// 8층 눈보라 산장, 9층 산타의 썰매 출발장
 import { COLOR, CREAM, dot, rounded, blob, stroke, line, star, shape, inside, turned, glint } from './paint.js';
 
 // ---- 8층
@@ -66,52 +66,84 @@ function yarn(ctx, t) {
 }
 
 // ---- 9층
-function rocket(ctx, t) {
-  shape(ctx, '#ff8a3c', (c) => { c.moveTo(-10, 25); c.quadraticCurveTo(-9, 37, 0, 45); c.quadraticCurveTo(9, 37, 10, 25); }); shape(ctx, '#ffe08d', (c) => { c.moveTo(-5, 25); c.quadraticCurveTo(-4, 32, 0, 37); c.quadraticCurveTo(4, 32, 5, 25); });
-  for (const d of [-1, 1]) shape(ctx, t.deep, (c) => { c.moveTo(d * 13, 1); c.bezierCurveTo(d * 32, 7, d * 33, 21, d * 31, 34); c.quadraticCurveTo(d * 21, 24, d * 11, 25); });
-  const hull = (c) => { c.moveTo(0, -45); c.bezierCurveTo(24, -27, 24, 4, 14, 27); c.lineTo(-14, 27); c.bezierCurveTo(-24, 4, -24, -27, 0, -45); };
-  shape(ctx, CREAM, hull);
-  inside(ctx, hull, (c) => { c.fillStyle = t.main; c.fillRect(-30, -50, 60, 27); c.fillRect(-30, 9, 60, 22); });
-  dot(ctx, 0, -7, 10.5, t.deep); dot(ctx, 0, -7, 7.5, '#86c3e6'); dot(ctx, -2.4, -9.5, 2.4, '#ffffff');
+function santahat(ctx, t) {
+  // 끝이 오른쪽으로 접혀 늘어진 고깔
+  const cap = (c) => { c.moveTo(-34, 20); c.bezierCurveTo(-32, -12, -22, -43, 3, -43); c.bezierCurveTo(25, -43, 41, -28, 42, -6); c.lineTo(31, -6); c.bezierCurveTo(28, -17, 21, -22, 12, -21); c.bezierCurveTo(12, -8, 14, 8, 18, 20); };
+  shape(ctx, t.main, cap);
+  inside(ctx, cap, (c) => stroke(c, t.deep, 5, (p) => { p.moveTo(13, -21); p.quadraticCurveTo(2, -27, -8, -22); }));
+  glint(ctx, 6, (c) => { c.moveTo(-24, 4); c.quadraticCurveTo(-20, -16, -10, -28); });
+  star(ctx, -7, -3, 9, '#ffc95f');
+  rounded(ctx, -43, 15, 74, 25, 12.5, CREAM);
+  for (const x of [-28, -12, 4, 19]) line(ctx, '#dcc6b4', 3, [x - 3, 25], [x + 3, 31]);
+  dot(ctx, 35, -3, 10.5, CREAM);
 }
 
-function planet(ctx, t) {
-  const ring = (a, b) => turned(ctx, 0, 0, -0.38, (c) => { stroke(c, '#ffc95f', 8, (p) => p.ellipse(0, 0, 41, 12, 0, a, b)); stroke(c, CREAM, 3, (p) => p.ellipse(0, 0, 41, 12, 0, a, b)); });
-  ring(Math.PI, Math.PI * 2);
-  dot(ctx, 0, 0, 27, t.main);
-  inside(ctx, (c) => c.arc(0, 0, 27, 0, 7), (c) => turned(c, 0, 0, -0.38, (p) => { line(p, t.pale, 6, [-30, -14], [30, -14]); line(p, t.deep, 6, [-30, 17], [30, 17]); dot(p, -7, -3, 4, t.deep); }));
-  ring(0.02, Math.PI - 0.02);
+function sack(ctx, t) {
+  // 주둥이로 상자와 공이 삐죽 나온, 한쪽으로 불룩한 자루
+  turned(ctx, -13, -29, -0.2, (c) => { rounded(c, -11, -12, 22, 26, 3, '#e2574c'); rounded(c, -3, -12, 6, 26, 1, CREAM); });
+  dot(ctx, 12, -29, 13, '#86c3e6'); inside(ctx, (c) => c.arc(12, -29, 13, 0, 7), (c) => stroke(c, CREAM, 5, (p) => { p.moveTo(-4, -31); p.quadraticCurveTo(12, -24, 28, -33); }));
+  const bag = (c) => { c.moveTo(-19, -15); c.bezierCurveTo(-30, 0, -45, 10, -41, 29); c.bezierCurveTo(-39, 41, -28, 43, 0, 43); c.bezierCurveTo(28, 43, 41, 41, 42, 27); c.bezierCurveTo(44, 9, 27, 0, 19, -15); };
+  shape(ctx, t.main, bag);
+  shape(ctx, t.main, (c) => { c.moveTo(-26, -24); c.quadraticCurveTo(-13, -17, 0, -22); c.quadraticCurveTo(13, -17, 26, -24); c.quadraticCurveTo(24, -14, 17, -8); c.lineTo(-17, -8); c.quadraticCurveTo(-24, -14, -26, -24); });
+  for (const [x, to] of [[-9, -19], [10, 21]]) line(ctx, t.deep, 3.6, [x, -2], [to, 13]);
+  star(ctx, 1, 22, 14, CREAM);
+  line(ctx, '#ffc95f', 7, [-18, -8], [18, -8]);
+  line(ctx, '#ffc95f', 4.5, [9, -7], [17, 5]); dot(ctx, 18, 7, 4, '#ffc95f');
 }
 
-function sun(ctx, t) {
-  for (let i = 0; i < 10; i++) turned(ctx, 0, 0, i * Math.PI / 5, (c) => blob(c, [[-9, -25], [0, i % 2 ? -41 : -46], [9, -25]], 2, i % 2 ? '#f58a3a' : t.main));
-  dot(ctx, 0, 0, 28, t.deep); dot(ctx, 0, 0, 25.5, t.main); dot(ctx, 0, 0, 17, t.pale);
-  stroke(ctx, t.deep, 4, (c) => { for (let a = 0; a < 11; a += 0.3) c.lineTo(Math.cos(a) * (1.5 + a), Math.sin(a) * (1.5 + a)); });
-}
-
-function comet(ctx, t) {
-  shape(ctx, t.deep, (c) => { c.moveTo(43, -43); c.quadraticCurveTo(14, -34, -30, -5); c.lineTo(6, 30); c.quadraticCurveTo(17, 2, 24, -7); c.quadraticCurveTo(22, -14, 43, -43); });
-  shape(ctx, t.main, (c) => { c.moveTo(36, -36); c.quadraticCurveTo(4, -22, -22, 2); c.lineTo(0, 24); c.quadraticCurveTo(9, 2, 17, -9); });
-  shape(ctx, t.pale, (c) => { c.moveTo(24, -26); c.quadraticCurveTo(2, -10, -15, 8); c.lineTo(-7, 16); c.quadraticCurveTo(6, -4, 24, -26); });
-  star(ctx, -13, 15, 29, CREAM, 0.6, 0.18); star(ctx, -13, 15, 17, t.main, 0.6, 0.18);
-}
-
-function telescope(ctx, t) {
-  for (const x of [-22, 0, 22]) line(ctx, x ? t.deep : '#6d3a20', 7, [0, 8], [x, 41]);
-  turned(ctx, 0, -8, -0.5, (c) => {
-    rounded(c, -42, -7, 24, 14, 4, t.deep);
-    rounded(c, -24, -10, 32, 20, 3, t.main); rounded(c, 4, -14, 32, 28, 4, t.main);
-    rounded(c, 0, -14.5, 8, 29, 3, '#ffc95f'); rounded(c, 32, -17, 10, 34, 4, '#ffc95f'); rounded(c, -27, -11, 7, 22, 3, '#ffc95f');
-    line(c, t.pale, 4, [12, -7], [26, -7]);
+function jingle(ctx, t) {
+  // 1층의 종과 달리 아래가 막힌 공. 십자로 트인 틈과 가죽 끈이 썰매 방울의 표시다
+  line(ctx, '#8f3a34', 15, [-39, -32], [39, -32]);
+  for (const x of [-33, 33]) dot(ctx, x, -32, 3.4, '#ffe08d');
+  rounded(ctx, -10, -42, 20, 22, 6, t.deep);
+  dot(ctx, 0, 11, 33, t.main);
+  inside(ctx, (c) => c.arc(0, 11, 33, 0, 7), (c) => {
+    shape(c, t.pale, (p) => p.ellipse(-11, -8, 13, 7, -0.6, 0, 7));
+    stroke(c, t.deep, 5, (p) => { p.moveTo(-36, 6); p.quadraticCurveTo(0, 17, 36, 6); });
+    stroke(c, CREAM, 3, (p) => { p.moveTo(-36, 1); p.quadraticCurveTo(0, 12, 36, 1); });
   });
-  dot(ctx, 0, 8, 7.5, '#ffc95f');
+  line(ctx, t.line, 6, [0, 24], [0, 41]);
+  stroke(ctx, t.line, 6, (c) => { c.moveTo(-17, 26); c.quadraticCurveTo(0, 33, 17, 26); });
+  for (const d of [-1, 1]) dot(ctx, d * 17, 26, 5.4, t.line);
 }
 
-function nebula(ctx, t) {
-  const arm = (color, w, from) => { for (const d of [0, Math.PI]) turned(ctx, 0, 0, d - 0.3, (c) => stroke(c, color, w, (p) => { for (let a = from; a <= 3.5; a += 0.12) p.lineTo(Math.cos(a) * (6 + a * 8.6), Math.sin(a) * (6 + a * 8.6) * 0.86); })); };
-  arm(t.main, 17, 0.2); arm(t.pale, 6, 0.9);
-  dot(ctx, 0, 0, 15, t.main); dot(ctx, 0, 0, 10.5, '#f3b6d3'); dot(ctx, 0, 0, 5.4, CREAM);
-  for (const [x, y] of [[24, 6], [-24, -6], [4, 29], [-4, -29]]) dot(ctx, x, y, 2.8, '#ffe08d');
+function letter(ctx, t) {
+  turned(ctx, 0, 1, -0.1, (c) => {
+    rounded(c, -43, -29, 86, 59, 6, t.main);
+    line(c, t.deep, 4, [-38, 25], [-10, 2]); line(c, t.deep, 4, [38, 25], [10, 2]);
+    blob(c, [[-43, -29], [43, -29], [0, 14]], 6, t.deep);
+    blob(c, [[-39, -29], [39, -29], [0, 9]], 6, t.pale);
+    dot(c, 0, 4, 12.5, '#96282f'); dot(c, 0, 3, 11, '#d0443d'); star(c, 0, 3, 7.5, CREAM);
+  });
 }
 
-export const PAINT_5 = { jam, cactus, cheese, snowman, pinecone, yarn, rocket, planet, sun, comet, telescope, nebula };
+function dodam(ctx, t) {
+  const fur = '#95552f', dark = '#5f3119', mint = '#8fdcc0';
+  for (const d of [-1, 1]) {
+    stroke(ctx, t.pale, 7, (c) => { c.moveTo(d * 10, -20); c.bezierCurveTo(d * 13, -31, d * 27, -28, d * 30, -43); });
+    line(ctx, t.pale, 6, [d * 17, -29], [d * 14, -43]); line(ctx, t.pale, 6, [d * 27, -33], [d * 41, -34]);
+    turned(ctx, d * 28, -11, d * 0.35, (c) => { dot(c, 0, 0, 14, fur, 8); dot(c, d, 1, 8, '#e0a07c', 4); });
+  }
+  rounded(ctx, -28, 27, 56, 16, 8, mint); for (const x of [-15, 0, 15]) line(ctx, '#3f9f86', 3.4, [x - 2, 38], [x + 2, 42]);
+  shape(ctx, fur, (c) => { c.moveTo(0, -25); c.bezierCurveTo(22, -25, 27, -9, 24, 6); c.bezierCurveTo(22, 24, 16, 36, 0, 36); c.bezierCurveTo(-16, 36, -22, 24, -24, 6); c.bezierCurveTo(-27, -9, -22, -25, 0, -25); });
+  dot(ctx, 0, 20, 19, CREAM, 14.5);
+  star(ctx, 0, -13, 9, '#ffffff');
+  for (const d of [-1, 1]) { dot(ctx, d * 13, 0, 4.6, '#1d0f0c', 5.6); dot(ctx, d * 13 - 1.4, -2, 1.6, '#ffffff'); }
+  dot(ctx, 0, 14, 8, '#1d1414', 6); dot(ctx, -2.5, 12, 2, '#8d8184', 1.4);
+  stroke(ctx, dark, 2.8, (c) => c.arc(0, 21, 5.5, 0.35, Math.PI - 0.35));
+  line(ctx, dark, 2, [39, -34], [39, -27]); dot(ctx, 39, -23, 6.5, '#ffc95f'); line(ctx, '#7a4a10', 2.2, [39, -22], [39, -18]);
+}
+
+function sleigh(ctx, t) {
+  // 왼쪽이 등받이, 오른쪽이 앞. 앞으로 크게 말린 금빛 날이 윤곽을 정한다
+  stroke(ctx, '#ffc95f', 6.5, (c) => { c.moveTo(-41, 37); c.lineTo(22, 37); c.bezierCurveTo(45, 37, 48, 10, 34, 8); c.bezierCurveTo(26, 8, 27, 19, 34, 18); });
+  for (const x of [-22, 11]) line(ctx, '#ffc95f', 6, [x, 20], [x, 36]);
+  shape(ctx, '#d0443d', (c) => { c.moveTo(-25, 2); c.lineTo(-25, -13); c.quadraticCurveTo(-9, -21, 4, -10); c.lineTo(9, 5); });
+  const body = (c) => { c.moveTo(-43, -32); c.bezierCurveTo(-36, -42, -24, -36, -24, -24); c.bezierCurveTo(-23, -5, -10, -1, 5, -3); c.bezierCurveTo(19, -5, 18, -23, 31, -25); c.bezierCurveTo(42, -26, 43, -12, 35, -9); c.bezierCurveTo(33, 11, 23, 25, 5, 25); c.lineTo(-17, 25); c.bezierCurveTo(-37, 25, -38, -6, -43, -32); };
+  shape(ctx, t.main, body);
+  inside(ctx, body, (c) => stroke(c, t.deep, 8, (p) => { p.moveTo(-36, 20); p.quadraticCurveTo(-4, 30, 28, 14); }));
+  stroke(ctx, CREAM, 5, (c) => { c.moveTo(-39, -33); c.bezierCurveTo(-28, -38, -27, -26, -26, -20); c.bezierCurveTo(-22, -1, -8, 2, 6, 0); c.bezierCurveTo(22, -3, 20, -20, 32, -21); });
+  star(ctx, -7, 13, 8.5, '#ffc95f');
+}
+
+export const PAINT_5 = { jam, cactus, cheese, snowman, pinecone, yarn, santahat, sack, jingle, letter, dodam, sleigh };

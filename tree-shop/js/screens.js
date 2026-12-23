@@ -7,13 +7,13 @@ import { KINDS, TOOLS, WARM_FULL } from './engine.js';
 
 const MAX_DPR = 2;
 const NAMES = {
-  frost: '서리', box: '포장 상자', cocoa: '코코아 배달', lamp: '등불', drift: '눈더미', star: '별자리',
+  frost: '서리', box: '포장 상자', cocoa: '코코아 배달', lamp: '등불', drift: '눈더미', star: '별길',
   rowlights: '가로 전구 줄', collights: '세로 전구 줄', gift: '선물 폭죽', snowball: '눈덩이', globe: '스노볼',
 };
 /** 주문 이름 → 그 층에서 보이는 이름. 자리 이름(KINDS)은 층의 장식으로 바뀐다 */
 const nameOf = (what, set) => (KINDS.includes(what) ? ORNAMENT_NAMES[set[KINDS.indexOf(what)]] : NAMES[what]);
 const artOf = (what) => (what === 'star' ? 'star_mark' : what);
-const GUESTS = { rabbit: '토끼', bear: '곰', fox: '여우', owl: '부엉이', penguin: '펭귄', hedgehog: '고슴도치', deer: '사슴', mouse: '생쥐' };
+const GUESTS = { rabbit: '토끼', bear: '곰', fox: '여우', owl: '부엉이', penguin: '펭귄', hedgehog: '고슴도치', deer: '사슴', mouse: '생쥐', dodam: '썰매 사슴 도담이', santa: '산타' };
 
 export function el(tag, props = {}, ...kids) {
   const node = document.createElement(tag);

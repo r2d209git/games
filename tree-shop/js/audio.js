@@ -11,7 +11,7 @@ export const TRACKS = {
   floor6: 'Fairytale Waltz',
   floor7: 'Enchanted Journey',
   floor8: 'The Snow Queen',
-  floor9: 'Dance of the Sugar Plum Fairy',
+  floor9: 'Jingle Bells',
 };
 // 출처 표시는 CC BY 4.0의 조건이므로 지우지 말 것(설정 화면에 보인다)
 export const CREDIT = `음악: ${Object.values(TRACKS).map((title) => `"${title}"`).join(', ')} — Kevin MacLeod (incompetech.com). `

@@ -199,9 +199,10 @@ const frostIcon = (px) => {
 };
 const starMarkIcon = (px) => carve(px, (c) => {
   rounded(c, -43, -43, 86, 86, 14, '#14264d');
-  line(c, '#b9cdf5', 3.4, [-28, 25], [-15, -4], [10, -23], [29, -29]);
-  star(c, 4, 6, 25, '#ffd67c', 0.5, 0.12);
-  for (const [x, y, r] of [[-28, 25, 9], [-17, -5, 7], [29, -29, 10]]) star(c, x, y, r, '#fff6d2', 0.45, 0.08);
+  // 썰매 날 두 줄이 별을 지나 하늘로 휘어 오른다
+  for (const k of [0, 11]) stroke(c, '#b9cdf5', 4, (p) => { p.moveTo(-35, 21 + k); p.bezierCurveTo(-8, 25 + k, 10 + k * 0.6, 12 + k, 16 + k, -12); });
+  star(c, 17, -17, 22, '#ffd67c', 0.5, 0.12);
+  for (const [x, y, r] of [[-26, 27, 9], [2, 19, 9], [-22, -20, 7]]) star(c, x, y, r, '#fff6d2', 0.45, 0.08);
 }, { line: '#0b142c' });
 const beltIcon = (px) => carve(px, (c) => {
   rounded(c, -44, -17, 88, 40, 20, '#c98b52'); rounded(c, -39, -12, 78, 30, 15, '#355f5a');

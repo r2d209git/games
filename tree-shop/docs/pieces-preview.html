@@ -22,7 +22,7 @@
 <div class="bar" id="fx"></div>
 <canvas id="stage"></canvas>
 <div id="floors"></div>
-<h2>새 장치 (코코아, 오로라, 등불 3·2·1, 눈더미, 별자리 빈칸·얹음·켜짐 / 벨트)</h2><div class="wide" id="devices"></div>
+<h2>새 장치 (코코아, 오로라, 등불 3·2·1, 눈더미, 별길 빈칸·얹음·켜짐 / 벨트)</h2><div class="wide" id="devices"></div>
 <div id="sheets"></div>
 <h2>그림 단추</h2><div id="icons"></div>
 <script type="module">
@@ -100,7 +100,7 @@ const PLAY = {
   '선물': () => fx.beam('gift', mid, [at(2, 3), at(4, 5)], S), '눈덩이': () => fx.beam('snowball', mid, col.slice(4), S, [0, 1]),
   '큰 눈덩이': () => fx.beam('roll', at(0, 4), all.filter((p) => Math.abs(p.y - mid.y) < S * 1.5), S, [1, 0]),
   '스노볼': () => fx.beam('globe', mid, all.filter((_, i) => kindAt(i) === 2), S), '전부': () => fx.beam('all', mid, all, S),
-  '등불': () => fx.beam('lantern', mid, [...row, ...col], S), '눈더미': () => fx.snow(mid.x, mid.y, S), '별자리': () => fx.spark(mid.x, mid.y, S), '코코아': () => fx.steam(mid.x, mid.y, S),
+  '등불': () => fx.beam('lantern', mid, [...row, ...col], S), '눈더미': () => fx.snow(mid.x, mid.y, S), '별길': () => fx.spark(mid.x, mid.y, S), '코코아': () => fx.steam(mid.x, mid.y, S),
   '글씨': () => fx.text('12번 이어짐  +2400', at(7, 0).x, at(7, 0).y, S * 0.5), '색종이': () => fx.confetti(S * W, S * H),
 };
 for (const [name, go] of Object.entries(PLAY)) { const b = document.createElement('button'); b.textContent = name; b.onclick = go; $('fx').append(b); }

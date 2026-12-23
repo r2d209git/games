@@ -1,4 +1,4 @@
-// 선반 칸과 그 위를 덮는 것: 서리, 상자, 등불, 눈더미, 별자리, 벨트. pieces.js의 도장첩이 불러 쓴다.
+// 선반 칸과 그 위를 덮는 것: 서리, 상자, 등불, 눈더미, 별길, 벨트. pieces.js의 도장첩이 불러 쓴다.
 import { COLOR, CREAM, newCanvas, layer, stamp, carve, dot, rounded, blob, stroke, line, star, bow, shape } from './paint.js';
 
 // ---- 칸
@@ -84,10 +84,13 @@ export const snowdrift = (px) => carve(px, (ctx) => {
   for (const [x, y, r] of [[-19, -16, 5.5], [5, 30, 6], [35, 8, 4.5]]) star(ctx, x, y, r, '#7fb0d2', 0.32, 0.05);
 }, { line: '#3b6189', dusk: '#3d6f9c', warm: '#ffd9a0' });
 
-/** 별자리 칸에 붙는 작은 표: 이 자리에서 맞출 장식 */
+/** 별길 칸에 붙는 작은 표: 이 자리에서 맞출 장식 */
 export function markBadge(px, art, tone) {
   return layer(px, (ctx) => { dot(ctx, 32, 32, 18.5, '#0b142c'); dot(ctx, 32, 32, 16.5, tone.main); dot(ctx, 32, 32, 13.5, '#14264d'); stamp(ctx, art, px, 32, 32, 0.31); });
 }
+// 썰매가 지나간 두 줄 날 자국. 별이 그 위에 점점이 놓인다
+const TRAIL = [[-39, 30], [-39, -14], [-26, -38], [26, -37]];
+const track = (ctx, color) => { for (const k of [0, 7]) stroke(ctx, color, 2.4, (c) => { const [a, b, d, e] = TRAIL.map(([x, y]) => [x + k, y + k]); c.moveTo(...a); c.bezierCurveTo(...b, ...d, ...e); }); };
 // 바닥에 그리므로 장식이 얹혀도 보이도록 테두리 색이 자리(kind)를 알린다
 export function starCell(px, art, tone) {
   return layer(px, (ctx) => {
@@ -95,8 +98,8 @@ export function starCell(px, art, tone) {
     rounded(ctx, -47, -47, 94, 94, 12, tone.main);
     rounded(ctx, -39, -39, 78, 78, 8, '#14264d');
     ctx.globalAlpha = 0.5; stamp(ctx, art, px, 0, 0, 0.74); ctx.globalAlpha = 1;
-    line(ctx, 'rgba(200,220,255,.6)', 2, [-36, -12], [-35, -35], [-12, -37], [14, -35]);
-    for (const [x, y, r] of [[-35, -35, 9], [-37, -12, 4.5], [-12, -37, 4.5], [15, -36, 5.5], [-36, 35, 6]]) star(ctx, x, y, r, '#fff0b8', 0.42, 0.08);
+    track(ctx, 'rgba(200,220,255,.7)');
+    for (const [x, y, r] of [[-35, 31, 5], [-33, 1, 6.5], [-25, -25, 9], [2, -33, 6.5], [30, -34, 5]]) star(ctx, x, y, r, '#fff0b8', 0.42, 0.08);
   });
 }
 export function starredCell(px) {

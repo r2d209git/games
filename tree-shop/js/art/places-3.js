@@ -1,4 +1,4 @@
-// 7층 오로라 언덕(깊은 밤, 하늘의 빛 커튼) · 8층 눈보라 산장(통나무와 벽난로) · 9층 별빛 전망대(돔과 은하수)
+// 7층 오로라 언덕(깊은 밤, 하늘의 빛 커튼) · 8층 눈보라 산장(통나무와 벽난로) · 마을 꼭대기의 은하수
 import { C, lerp, random, mix, rgba, glow, canvasOf, path, oval, box, poly, blob, solid, line, wash, at, ridge, pine, snowfall, layer } from './scene-kit.js';
 
 const TAU = Math.PI * 2;
@@ -108,7 +108,7 @@ export const lodge = {
   },
 };
 
-// ───────── 9층 별빛 전망대 ─────────
+// ───────── 은하수(마을 하늘) ─────────
 const STARS = ['#fff6da', '#bcd4ff', '#ffd2e4'];
 /** 비스듬히 흐르는 은하수. 하늘 한 장(x, y, w, h)에 굽는다 */
 export function milkyWay(g, x, y, w, h, seed = 90, rich = 1) {
@@ -118,47 +118,3 @@ export function milkyWay(g, x, y, w, h, seed = 90, rich = 1) {
   for (let i = 0; i < (len * h) / 420; i++) { const off = (r() + r() + r() - 1.5) * h * 0.24; g.fillStyle = rgba(STARS[i % 3], 0.25 + r() * 0.6); g.fill(oval((r() - 0.5) * len, off, 0.4 + r() * 0.8)); }
   g.restore();
 }
-const orrery = (w, m) => ({ x: m.wide ? m.L : w * 0.22, y: m.wide ? m.y1 * 0.6 : m.y0 + 52 * m.u, R: (m.wide ? 74 : 54) * m.u });
-const slit = (w, m) => (m.wide ? { a: Math.max(0, m.side * 1.02), b: w - m.side * 0.98 } : { a: w * 0.13, b: w * 0.95 });
-export const observatory = {
-  back(g, w, h, m) {
-    const u = m.u, r = random(99), s = slit(w, m), sky = m.wide ? h : m.y1 + 180 * u;
-    wash(g, 0, 0, w, h, [[0, '#0a0a26'], [0.4, '#1c1746'], [1, '#120e2c']]);
-    for (let i = 0; i < 130; i++) { g.fillStyle = rgba(STARS[i % 3], 0.3 + r() * 0.6); g.fill(oval(r() * w, r() * sky, 0.5 + r() * 1.1)); }
-    milkyWay(g, -20, m.wide ? 0 : m.y0 - 40, w + 40, m.wide ? h * 0.8 : m.y1 - m.y0 + 130 * u, 90, 1.25);
-    if (!m.wide) wash(g, 0, m.y1 + 10 * u, w, h, [[0, 'rgba(22,17,54,0)'], [0.18, '#1a1542'], [1, '#120e2c']]);
-    // 열린 돔의 안쪽: 틈으로 하늘이 보이고 양옆은 휘어진 쇠살
-    for (const [edge, out, dir] of [[s.a, -30, 1], [s.b, w + 30, -1]]) {
-      const shell = path((p) => { p.moveTo(edge + dir * 46 * u, -10); p.quadraticCurveTo(edge - dir * 12 * u, h * 0.2, edge - dir * 14 * u, h); p.lineTo(out, h); p.lineTo(out, -10); p.closePath(); });
-      solid(g, shell, '#3c3566', { d: 3, rim: 0.3 }); g.save(); g.clip(shell); for (let y = 40 * u; y < h; y += 66 * u) line(g, 'rgba(12,8,34,.4)', 3, (c) => { c.moveTo(out, y); c.quadraticCurveTo(edge, y - 26 * u, edge + dir * 50 * u, y - 46 * u); }); g.restore();
-      line(g, '#c99a4c', 5 * u, (c) => { c.moveTo(edge + dir * 46 * u, -10); c.quadraticCurveTo(edge - dir * 12 * u, h * 0.2, edge - dir * 14 * u, h); });
-      g.fillStyle = '#ffe0a0'; for (let i = 1; i < 12; i++) { const k = i / 12, q = 1 - k; g.fill(oval(q * q * (edge + dir * 46 * u) + 2 * q * k * (edge - dir * 12 * u) + k * k * (edge - dir * 14 * u), q * q * -10 + 2 * q * k * h * 0.2 + k * k * h, 1.7 * u)); }
-    }
-  },
-  front(g, w, H, m) {
-    const y = H - m.foot, u = m.u;
-    wash(g, 0, y - 6, w, m.foot + 6, [[0, '#4a3f7a'], [1, '#1c1638']]);
-    for (const [k, a] of [[1, 0.7], [0.72, 0.5], [0.42, 0.4]]) line(g, `rgba(230,184,96,${a})`, 2, (c) => c.ellipse(w / 2, y + m.foot * 0.62, Math.min(w * 0.48, 330) * k, m.foot * 0.52 * k, 0, 0, TAU)); // 바닥에 새긴 별자리판
-    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.fillStyle = '#e6b860'; g.fill(oval(w / 2 + Math.cos(a) * Math.min(w * 0.48, 330) * 0.86, y + m.foot * 0.62 + Math.sin(a) * m.foot * 0.45, 2.4)); }
-    at(g, m.wide ? w - m.side * 0.5 : w * 0.72, y + 4 * u, u * (m.low ? 0.95 : 1.12), (q) => { // 놋쇠 망원경
-      solid(q, poly([-9, -46], [9, -46], [30, 0], [-30, 0]), '#5a4a8a', { d: 2.6 }); solid(q, box(-38, -6, 76, 10, 4), '#40346a', { d: 1.6 });
-      at(q, 0, -58, 1, (p) => { solid(p, box(-104, -19, 72, 38, 5), '#d9a04c', { d: 3 }); solid(p, box(-114, -23, 16, 46, 5), '#f0c778', { d: 2 }); solid(p, box(-36, -15, 74, 30, 4), '#b9803a', { d: 2.6 }); solid(p, box(34, -10, 34, 20, 4), '#d9a04c', { d: 2 }); solid(p, box(64, -7, 13, 14, 3), '#3c3566', { d: 1.4 }); for (const x of [-34, 32]) solid(p, box(x, -18, 7, 36, 3), '#f0c778', { d: 1.2 }); p.fillStyle = '#a8d0ff'; p.fill(oval(-113, 0, 4, 18)); }, 0.62);
-      solid(q, oval(0, -56, 13), '#f0c778', { d: 2 }); });
-    if (m.wide && m.side < 60) return;
-    at(g, m.wide ? m.side * 0.8 : w * 0.19, y + 2 * u, u, (q) => { // 별 지도를 편 책상과 책
-      solid(q, box(-48, -40, 96, 9, 3), '#7a5a8c', { d: 1.8 }); for (const x of [-40, 32]) solid(q, box(x, -32, 8, 32, 2), '#5a4270', { d: 1.4 });
-      for (const [i, c] of ['#c8655a', '#e2ab45', '#5fa0c6'].entries()) solid(q, box(-42 + i * 3, -49 - i * 9, 40 - i * 5, 9, 2), c, { d: 1.2 });
-      solid(q, path((p) => { p.moveTo(6, -40); p.lineTo(12, -66); p.lineTo(46, -66); p.lineTo(42, -40); p.closePath(); }), '#efe2c4', { d: 1.4 }); line(q, '#5a4a8a', 1.5, (c) => { c.moveTo(16, -48); c.lineTo(22, -58); c.lineTo(31, -53); c.lineTo(39, -61); }); });
-  },
-  live(ctx, w, h, t, m) {
-    const u = m.u, r = random(17), s = slit(w, m);
-    for (let i = 0; i < 16; i++) { const x = lerp(s.a + 20, s.b - 20, r()), y = m.wide ? r() * h * 0.7 : m.y0 + r() * (m.y1 - m.y0), a = Math.sin(t * (0.8 + r()) + i * 2) * 0.5 + 0.5, R = (3 + r() * 4) * u * (0.5 + a * 0.5); ctx.fillStyle = rgba(STARS[i % 3], 0.25 + a * 0.7); ctx.fill(poly([x, y - R], [x + R * 0.2, y - R * 0.2], [x + R, y], [x + R * 0.2, y + R * 0.2], [x, y + R], [x - R * 0.2, y + R * 0.2], [x - R, y], [x - R * 0.2, y - R * 0.2])); }
-    const k = (t % 7) / 0.9; if (k < 1) { const x = lerp(s.b - 20, s.a + 60, k), y = (m.wide ? 10 : m.y0) + k * 90 * u; line(ctx, `rgba(255,246,218,${(Math.sin(k * Math.PI) * 0.9).toFixed(3)})`, 2.4, (c) => { c.moveTo(x, y); c.lineTo(x + 54 * u, y - 18 * u); }); }
-    const q = orrery(w, m); // 천장에 매달린 행성 모형
-    line(ctx, '#c99a4c', 2, (c) => { c.moveTo(q.x, 0); c.lineTo(q.x, q.y); }); glow(ctx, q.x, q.y, 48 * u, '#ffb45e', 0.75);
-    const balls = [[0.42, 6, '#e0705a', 1.1], [0.7, 8, '#5fb08a', 0.62], [1, 10, '#8a78d8', 0.36]].map(([f, size, color, speed], i) => { const a = t * speed + i * 2.1; return { f, size, color, x: q.x + Math.cos(a) * q.R * f, y: q.y + Math.sin(a) * q.R * f * 0.34, back: Math.sin(a) < 0, ring: i === 2 }; });
-    for (const b of balls) line(ctx, 'rgba(230,184,96,.75)', 1.5, (c) => c.ellipse(q.x, q.y, q.R * b.f, q.R * b.f * 0.34, 0, 0, TAU));
-    const put = (b) => { solid(ctx, oval(b.x, b.y, b.size * u), b.color, { d: 1.6 }); if (b.ring) line(ctx, '#f0c778', 2, (c) => c.ellipse(b.x, b.y, b.size * 1.7 * u, b.size * 0.5 * u, -0.3, 0, TAU)); };
-    balls.filter((b) => b.back).forEach(put); solid(ctx, oval(q.x, q.y, 12 * u), '#ffc25c', { d: 2 }); balls.filter((b) => !b.back).forEach(put);
-  },
-};

@@ -197,24 +197,43 @@ test('천장: 0은 0이고, 줄지 않으며, 1을 넘지 않는다', () => {
 });
 
 test('곡 파일: 모두 mp3이고 곡마다 2MB 이하이며, 출처에 곡 이름·저작자·라이선스가 있다', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   SONGS.forEach((id) => {
     const bytes = readFileSync(new URL(`../audio/${id}.mp3`, import.meta.url));
     assert.ok(bytes.subarray(0, 3).toString() === 'ID3' || bytes[0] === 0xff, id);
     assert.ok(bytes.length > 500_000, `${id}: 잘린 듯하다`);
     assert.ok(bytes.length <= 2_000_000, `${id}: 2MB가 넘는다`);
+    assert.ok(bytes.subarray(0, 400).includes(TRACKS[id]), `${id}: 파일의 제목 태그가 TRACKS와 다르다`);
+    assert.ok(readme.includes(`"${TRACKS[id]}"`), `${id}: README에 곡 이름이 없다`);
   });
   [...Object.values(TRACKS), 'Kevin MacLeod', 'incompetech.com', 'CC BY 4.0', 'creativecommons.org/licenses/by/4.0'].forEach((part) => assert.ok(CREDIT.includes(part), part));
 });
 
-test('효과음: 새 층이 열리는 소리는 1.5초 안에 끝난다', () => {
-  const ctx = new (class {
-    sampleRate = 8000;
-    createBuffer(c, length) { return { getChannelData: () => new Float32Array(length) }; }
-  })();
-  const node = () => Object.assign({ connect: (to) => to, disconnect() {}, start() {}, stop() {} },
-    Object.fromEntries(['gain', 'frequency', 'Q', 'threshold', 'knee', 'ratio', 'attack', 'release'].map((name) => [name, new Param()])));
+/** 효과음 하나를 가짜 소리판에 울려 언제 무엇이 시작되고 끝나는지 적는다 */
+function score(name) {
+  const starts = [];
+  const node = () => {
+    const made = { connect: (to) => to, disconnect() {}, stop() {}, start(t) { starts.push({ t, f: made.first }); } };
+    for (const key of ['gain', 'frequency', 'Q', 'threshold', 'knee', 'ratio', 'attack', 'release']) made[key] = new Param();
+    made.frequency.setValueAtTime = (f) => { made.first ??= f; };
+    return made;
+  };
+  const ctx = { sampleRate: 8000, createBuffer: (c, length) => ({ getChannelData: () => new Float32Array(length) }) };
   for (const kind of ['Gain', 'BiquadFilter', 'DynamicsCompressor', 'Convolver', 'WaveShaper', 'Oscillator', 'BufferSource']) ctx[`create${kind}`] = node;
   const kit = createKit(ctx);
-  playSfx(kit, 'floor', 0);
-  assert.ok(Math.max(...kit.ends) <= 1.5);
+  playSfx(kit, name, 0);
+  return { starts, end: Math.max(...kit.ends) };
+}
+
+test('효과음: 새 층이 열리는 소리는 1.5초 안에 끝난다', () => {
+  assert.ok(score('floor').end <= 1.5);
+});
+
+test('효과음: 별길이 켜지면 썰매 방울이 오르골보다 먼저, 세 번 찰랑인다', () => {
+  const { starts, end } = score('star_on');
+  const shakes = starts.filter(({ f }) => f > 2500 && f < 2750).map(({ t }) => t); // 가장 낮은 방울
+  const comb = starts.filter(({ f }) => f < 2000).map(({ t }) => t);
+  assert.equal(shakes.length, 3);
+  assert.ok(shakes[0] < Math.min(...comb));
+  assert.ok(end <= 1);
 });

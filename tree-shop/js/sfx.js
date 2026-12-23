@@ -232,9 +232,10 @@ const SOUNDS = {
   },
   // 눈더미: 뽀드득
   drift: (k, t) => [0, 0.07].forEach((d, i) => hiss(k, t + d, { f: 1100 + i * 300, to: 700, q: 1.3, dur: 0.1, attack: 0.015, gain: 0.36 })),
+  // 별길: 썰매 방울이 세 번 찰랑이고 그 뒤로 오르골이 여리게. 9층 곡에 종소리가 많아 방울을 앞세운다
   star_on(k, t) {
-    melody(k, t, [84, 91], 0.07, { gain: 0.18, dur: 0.9 });
-    sleigh(k, t + 0.07, { gain: 0.08 });
+    [0.26, 0.17, 0.22].forEach((gain, i) => sleigh(k, t + i * 0.12, { gain, dur: 0.24 }));
+    melody(k, t + 0.05, [84, 91], 0.12, { gain: 0.11, dur: 0.7 });
   },
   // 새 층: 문을 두드리고 열리며 오르골이 오른다(1.5초 이내)
   floor(k, t) {

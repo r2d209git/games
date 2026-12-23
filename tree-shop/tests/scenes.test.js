@@ -54,9 +54,9 @@ test('floorBand: 아홉 층이 빈틈없이 이어지고 제 층의 전구를 �
   }
 });
 
-test('약속한 함수와 손님 여덟이 있다', () => {
+test('약속한 함수와 손님 열이 있다', () => {
   for (const f of [drawTown, drawShop, drawCustomer]) assert.equal(typeof f, 'function');
-  assert.deepEqual([...CUSTOMERS].sort(), ['bear', 'deer', 'fox', 'hedgehog', 'mouse', 'owl', 'penguin', 'rabbit']);
+  assert.deepEqual([...CUSTOMERS].sort(), ['bear', 'deer', 'dodam', 'fox', 'hedgehog', 'mouse', 'owl', 'penguin', 'rabbit', 'santa']);
 });
 
 test('모르는 손님은 조용히 넘기지 않고 알린다', () => {
@@ -66,18 +66,19 @@ test('모르는 손님은 조용히 넘기지 않고 알린다', () => {
 // ── 가짜 캔버스로 그리기 코드를 끝까지 돌려 본다 ──
 function fakeCanvas() {
   const made = { depth: 0, lowest: 0, canvases: 0 };
-  const context = (canvas) => new Proxy({ canvas, globalAlpha: 1 }, {
+  const context = (canvas) => { let scale = 2; const kept = []; return new Proxy({ canvas, globalAlpha: 1 }, {
     get(target, name) {
       if (name in target) return target[name];
-      if (name === 'getTransform') return () => ({ a: 2, b: 0 });
+      if (name === 'getTransform') return () => ({ a: scale, b: 0 }); // 배율이 바뀌면 층을 다시 굽게 되므로 실제처럼 따라간다
       if (name === 'createLinearGradient' || name === 'createRadialGradient') return () => ({ addColorStop() {} });
       return (...args) => {
         for (const a of args) if (typeof a === 'number') assert.ok(Number.isFinite(a), `${String(name)}에 ${a}`);
-        if (name === 'save') made.depth++;
-        if (name === 'restore') made.lowest = Math.min(made.lowest, --made.depth);
+        if (name === 'scale') scale *= Math.abs(args[0]);
+        if (name === 'save') { made.depth++; kept.push(scale); }
+        if (name === 'restore') { made.lowest = Math.min(made.lowest, --made.depth); scale = kept.pop() ?? scale; }
       };
     },
-  });
+  }); };
   globalThis.document = { createElement: () => { made.canvases++; const c = { width: 0, height: 0 }; c.getContext = () => context(c); return c; } };
   globalThis.Path2D = class { constructor() { return new Proxy({}, { get: (_, name) => (...args) => { for (const a of args) if (typeof a === 'number') assert.ok(Number.isFinite(a), `Path2D.${String(name)}에 ${a}`); } }); } };
   return { made, ctx: context({ width: 780, height: 1688 }) };
@@ -108,12 +109,33 @@ test('가게: 아홉 층과 벗어난 값을 모두 그린다', () => {
   balanced(made);
 });
 
-test('손님: 여덟×표정 셋을 그리고, 되풀이하면 새 캔버스를 만들지 않는다', () => {
+test('손님: 열×표정 셋을 그리고, 되풀이하면 새 캔버스를 만들지 않는다', () => {
   const { made, ctx } = fakeCanvas();
   const round = () => { for (const id of CUSTOMERS) for (const mood of ['wait', 'happy', 'sad']) drawCustomer(ctx, id, 50, 50, 120, { mood, t: 1 }); };
   round();
   const before = made.canvases;
   round();
   assert.equal(made.canvases, before);
+  balanced(made);
+});
+
+test('마을: 마흔 판을 다 깨면 썰매가 별을 돌고, 그동안 새 캔버스를 만들지 않는다', () => {
+  const { made, ctx } = fakeCanvas();
+  const images = (lit, t) => { let n = 0; const spy = new Proxy(ctx, { get: (c, name) => (name === 'drawImage' ? () => { n++; } : c[name]), set: (c, name, v) => { c[name] = v; return true; } }); drawTown(spy, 390, 844, t, { lit, total: TOTAL, current: lit + 1, scroll: 0 }); return n; };
+  images(40, 0); images(40, 5);
+  const before = made.canvases;
+  for (let t = 0; t < 9; t += 0.4) images(40, t);
+  assert.equal(made.canvases, before);
+  balanced(made);
+});
+
+test('출발장: 썰매가 뜨고 사라지는 한 바퀴 내내 오류 없이 그리고, 새 캔버스를 만들지 않는다', () => {
+  const { made, ctx } = fakeCanvas();
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) {
+    drawShop(ctx, w, h, 0, { floor: 9 }); drawShop(ctx, w, h, 1, { floor: 9 });
+    const before = made.canvases;
+    for (let t = 0; t < 14; t += 0.5) drawShop(ctx, w, h, t, { floor: 9 });
+    assert.equal(made.canvases, before, `${w}x${h}`);
+  }
   balanced(made);
 });

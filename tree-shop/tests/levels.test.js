@@ -5,7 +5,7 @@ import { KINDS, createGame, findGroups, findMove } from '../js/engine.js';
 import { FLOORS, ORNAMENT_NAMES, floorOf } from '../js/floors.js';
 import { play, regular } from './bots.js';
 
-const CUSTOMERS = ['rabbit', 'bear', 'fox', 'owl', 'penguin', 'hedgehog', 'deer', 'mouse'];
+const CUSTOMERS = ['rabbit', 'bear', 'fox', 'owl', 'penguin', 'hedgehog', 'deer', 'mouse', 'dodam', 'santa'];
 const MAX_TALK = 45, MAX_TEACH = 60;
 const LETTER = { cocoa: 'c', lamp: 'l', drift: 's' };
 const marksOf = (level) => [...level.map.join('')].flatMap((ch, i) => (/[0-5]/.test(ch) ? [{ i, kind: Number(ch) }] : []));
@@ -56,12 +56,27 @@ test('코코아가 있는 판은 세로줄 가운데가 끊기지 않는다', ()
 test('벨트 줄에는 막는 칸이 없다', () => {
   for (const l of LEVELS) for (const { y, dir } of l.belts ?? []) { assert.match(l.map[y], /^[^#bBtls]+$/, `${l.id}판`); assert.ok(Math.abs(dir) === 1); }
 });
-test('별자리 칸은 이 판에 나오는 장식이고, 셋이 설 자리가 있다', () => {
+test('별길 칸은 이 판에 나오는 장식이고, 셋이 설 자리가 있다', () => {
   for (const l of LEVELS) for (const { i, kind } of marksOf(l)) {
     const w = l.map[0].length, x = i % w, y = Math.floor(i / w), on = (a, b) => (l.map[b]?.[a] ?? '#') !== '#';
     assert.ok(kind < l.kinds, `${l.id}판`);
     assert.ok([-2, -1, 0].some((d) => [0, 1, 2].every((n) => on(x + d + n, y)) || [0, 1, 2].every((n) => on(x, y + d + n))), `${l.id}판 ${i}번 칸`);
   }
+});
+test('9층은 산타의 출발장: 손님, 말투, 장치', () => {
+  const [first, runway, last] = LEVELS.slice(37);
+  assert.deepEqual([first, runway, last].map((l) => l.customer), ['dodam', 'dodam', 'santa']);
+  for (const l of [first, runway]) assert.match(l.talk, /딸랑!$/, `${l.id}판`);
+  assert.doesNotMatch(last.talk, /[호허하]{2}/, '흔한 웃음소리는 흉내 내지 않는다');
+  assert.ok(!first.belts && !/[^.#0-5]/.test(first.map.join('')), '첫 판은 별길만');
+  assert.ok(runway.belts || count(runway, 'a'), '둘째 판은 벨트나 오로라와 섞는다');
+  assert.ok(last.belts && ['l', 'a', 's', 'b'].every((ch) => count(last, ch)), '마지막 판은 장치를 모은다');
+  for (const l of LEVELS) assert.doesNotMatch(`${l.talk} ${l.teach ?? ''}`, /별자리|전망대|혜성|행성/, `${l.id}판`);
+});
+test('마지막 판의 별길은 맨 윗줄까지 한 걸음씩 이어진다', () => {
+  const { map } = LEVELS[39], w = map[0].length, path = marksOf(LEVELS[39]).map(({ i }) => ({ x: i % w, y: Math.floor(i / w) }));
+  assert.equal(path[0].y, 0);
+  path.slice(1).forEach((p, n) => assert.ok(p.y - path[n].y >= 1 && p.y - path[n].y <= 2 && Math.abs(p.x - path[n].x) <= 1, `${n + 1}번째 걸음`));
 });
 test('대사와 설명은 다른 층의 장식 이름을 부르지 않는다', () => {
   for (const l of LEVELS) {

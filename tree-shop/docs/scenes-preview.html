@@ -5,7 +5,7 @@ form{position:fixed;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:8px;padd
 <form id="f"><label>화면 <select name="view"><option value="town">마을<option value="shop">가게<option value="floors">아홉 층<option value="customers">손님</select></label>
 <label>켜진 전구 <input name="lit" type="range" min="0" max="40" value="12"></label><label>층 <input name="floor" type="number" min="1" max="9" value="1" style="width:3em"></label></form>
 <script type="module">
-// 주소로도 고른다: ?view=town&lit=12&scroll=0&t=1.2&ui=0, view=shop&floor=3&board=1, view=floors   (t를 주면 그 순간에 멈춘다)
+// 주소로도 고른다: ?view=town&lit=12&scroll=0&t=1.2&ui=0, view=shop&floor=3&board=1, view=floors, view=customers&who=dodam,santa   (t를 주면 그 순간에 멈춘다)
 import { drawTown, drawShop, drawCustomer, CUSTOMERS, treeHeight, scrollFor } from '../js/art/scenes.js';
 const q = new URLSearchParams(location.search), f = document.getElementById('f'), c = document.getElementById('c'), ctx = c.getContext('2d');
 for (const k of ['view', 'lit', 'floor']) if (q.has(k)) f.elements[k].value = q.get(k);
@@ -18,8 +18,8 @@ c.addEventListener('wheel', (e) => move(e.deltaY)); c.addEventListener('pointerm
 f.elements.lit.addEventListener('input', () => { scroll = null; });
 function customers(w, h, t) {
   ctx.fillStyle = '#4e3a33'; ctx.fillRect(0, 0, w, h);
-  const wide = w > h, cols = wide ? 8 : 3, rows = wide ? 3 : 8, s = Math.min(w / cols, h / rows);
-  CUSTOMERS.forEach((id, i) => ['wait', 'happy', 'sad'].forEach((mood, j) => { const [a, b] = wide ? [i, j] : [j, i]; drawCustomer(ctx, id, (a + 0.5) * w / cols, (b + 0.5) * h / rows, s * 0.92, { mood, t }); }));
+  const wide = w > h, list = q.has('who') ? q.get('who').split(',') : CUSTOMERS, cols = wide ? list.length : 3, rows = wide ? 3 : list.length, s = Math.min(w / cols, h / rows);
+  list.forEach((id, i) => ['wait', 'happy', 'sad'].forEach((mood, j) => { const [a, b] = wide ? [i, j] : [j, i]; drawCustomer(ctx, id, (a + 0.5) * w / cols, (b + 0.5) * h / rows, s * 0.92, { mood, t }); }));
 }
 // 판·머리판·도구가 덮는 자리를 어림해 본다
 function mockBoard(w, h) {
