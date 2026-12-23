@@ -1,10 +1,10 @@
 // 터지고 녹고 풀리는 효과. 좌표와 크기는 장치 픽셀, 시간(dt)은 초.
 import { TONES } from './ornaments.js';
-import { COLOR, newCanvas, star } from './paint.js';
+import { COLOR, CREAM, newCanvas, star } from './paint.js';
 
 export const MAX_BITS = 300;          // 날아다니는 조각
 const MAX_SHAPES = 140, MAX_WORDS = 8; // 고리·전구 줄, 글씨
-const TAU = Math.PI * 2, CREAM = '#fbf1d9';
+const TAU = Math.PI * 2;
 const BULBS = ['#ffcf5e', '#ff7d62', '#7fd0ff', '#9ed8a2'];
 const PARTY = ['#d0443d', '#3f9464', '#f2b03c', '#86c3e6', '#8b64ae', CREAM];
 const FONT = '"Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif';
@@ -18,6 +18,7 @@ const BIT = {
   star(ctx, r, color) { star(ctx, 0, 0, r * 1.3, color); },
   shard(ctx, r) { ctx.beginPath(); ctx.moveTo(0, -r * 1.4); ctx.lineTo(r * 0.7, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.7, 0); ctx.fill(); },
   scrap(ctx, r) { ctx.beginPath(); ctx.moveTo(-r, -r * 0.7); ctx.lineTo(r * 0.8, -r); ctx.lineTo(r, r * 0.6); ctx.lineTo(0, r * 0.4); ctx.lineTo(-r * 0.8, r); ctx.fill(); },
+  puff(ctx, r, color) { ctx.fillStyle = color; for (const [x, y, k] of [[-0.6, 0.2, 0.7], [0.55, 0.25, 0.75], [0, -0.35, 0.85]]) { ctx.beginPath(); ctx.arc(x * r, y * r, k * r, 0, TAU); ctx.fill(); } },
   curl(ctx, r, color) { ctx.strokeStyle = color; ctx.lineWidth = r * 0.65; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 1.6, 0); ctx.bezierCurveTo(-r * 0.8, -r * 1.8, r * 0.4, r * 1.8, r * 1.6, 0); ctx.stroke(); },
 };
 // 조각은 모양과 색마다 한 번만 그려 두고 도장처럼 찍는다
@@ -45,6 +46,28 @@ const SHAPE = {
       ctx.globalAlpha = fade * a; ctx.strokeStyle = c; ctx.lineWidth = o.size * w;
       ctx.beginPath(); ctx.moveTo(o.x + (o.x0 - o.x) * grow, o.y + (o.y0 - o.y) * grow); ctx.lineTo(o.x + (o.x1 - o.x) * grow, o.y + (o.y1 - o.y) * grow); ctx.stroke();
     }
+  },
+  glow(ctx, o, k) { // 등불 둘레로 번지는 빛
+    const r = o.r * (0.5 + easeOut(k) * 0.5), g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, r);
+    g.addColorStop(0, 'rgba(255,240,190,.95)'); g.addColorStop(0.4, 'rgba(255,194,92,.5)'); g.addColorStop(1, 'rgba(255,170,70,0)');
+    ctx.globalAlpha = Math.min(1, (1 - k) * 2); ctx.fillStyle = g; ctx.fillRect(o.x - r, o.y - r, r * 2, r * 2);
+  },
+  shaft(ctx, o, k) { // 등불에서 끝으로 갈수록 넓어지는 빛줄기
+    const go = easeOut(Math.min(1, k * 2.2)), x = o.x + (o.x1 - o.x) * go, y = o.y + (o.y1 - o.y) * go;
+    const long = Math.hypot(o.x1 - o.x, o.y1 - o.y) || 1, nx = -(o.y1 - o.y) / long, ny = (o.x1 - o.x) / long;
+    ctx.fillStyle = COLOR.lamp;
+    for (const [near, far, a] of [[0.2, 0.5, 0.35], [0.12, 0.32, 0.45], [0.05, 0.13, 0.9]]) {
+      const n = near * o.size, f = near * o.size + (far - near) * o.size * go;
+      ctx.globalAlpha = Math.min(1, (1 - k) * 2) * a; if (a > 0.8) ctx.fillStyle = '#fff6d2';
+      ctx.beginPath(); ctx.moveTo(o.x + nx * n, o.y + ny * n); ctx.lineTo(x + nx * f, y + ny * f); ctx.lineTo(x - nx * f, y - ny * f); ctx.lineTo(o.x - nx * n, o.y - ny * n); ctx.fill();
+    }
+  },
+  twinkle(ctx, o, k) { // 네 갈래 별빛이 커졌다 사그라든다
+    const r = o.size * 0.75 * Math.sin(Math.min(1, k * 1.15 + 0.12) * Math.PI);
+    ctx.globalAlpha = 1; ctx.fillStyle = '#fff6d2';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + k * 0.5, q = Math.max(0, i % 2 ? r * 0.2 : r); ctx.lineTo(o.x + Math.cos(a) * q, o.y + Math.sin(a) * q); }
+    ctx.fill();
   },
   roll(ctx, o, k) {
     const go = Math.min(1, k * 1.25), x = o.x + (o.x1 - o.x) * go, y = o.y + (o.y1 - o.y) * go, r = o.size * o.wide * (0.42 + go * 0.2);
@@ -93,6 +116,26 @@ export function createEffects({ reducedMotion = false } = {}) {
     ring(x, y, size * 0.6, '#f7b6c8', size);
     burst(6, x, y, size, (i, px, py) => bit('curl', px, py, size * spread(0.09, 0.14), i % 2 ? '#e86a8d' : '#f7dfe0', { speed: size * spread(1, 2.4), lift: size * 1.8, gravity: size * 6, life: spread(0.6, 0.85), sway: size * 0.5 }));
   }
+  function snow(x, y, size) {
+    ring(x, y, size * 0.65, '#e4f5fb', size);
+    burst(10, x, y, size, (i, px, py) => bit(i % 3 ? 'puff' : 'chip', px, py, size * spread(0.08, 0.17), i % 2 ? '#f6f9fa' : '#c3dcec', { speed: size * spread(0.8, 2.4), lift: size * 1.5, gravity: size * 7, life: spread(0.45, 0.7) }));
+  }
+  function spark(x, y, size) {
+    ring(x, y, size * 0.7, COLOR.lamp, size, 0.45);
+    if (reducedMotion) return;
+    shape('twinkle', 0.6, { x, y, size });
+    burst(8, x, y, size, (i, px, py) => bit('star', px, py, size * spread(0.07, 0.12), i % 2 ? '#ffd67c' : '#dfe8ff', { angle: i / 8 * TAU, speed: size * spread(1.2, 2.2), life: spread(0.5, 0.8) }));
+  }
+  function steam(x, y, size) {
+    ring(x, y, size * 0.7, '#ffe3a0', size, 0.45);
+    burst(9, x, y - size * 0.2, size, (i, px, py) => bit(i % 3 ? 'puff' : 'star', px, py, size * spread(0.1, 0.18), i % 3 ? '#fffaf0' : COLOR.lamp, { angle: -Math.PI / 2 + spread(-0.9, 0.9), speed: size * spread(0.8, 2.4), life: spread(0.65, 0.95), delay: i * 0.02, sway: size * 0.6 }));
+  }
+  // 막힌 데 없이 닿은 칸까지만 비춘다
+  function lampLight(from, points, size) {
+    shape('glow', 0.6, { x: from.x, y: from.y, r: size * 1.6 });
+    for (const end of ['x', 'y'].flatMap((axis) => extent(from, points, axis, size))) shape('shaft', 0.55, { x: from.x, y: from.y, x1: end.x, y1: end.y, size });
+    burst(10, from.x, from.y, size, (i, px, py) => bit('star', px, py, size * spread(0.07, 0.12), i % 2 ? COLOR.lamp : CREAM, { speed: size * spread(1.5, 3.4), life: spread(0.4, 0.6), gravity: size * 2 }));
+  }
   function wire(from, ends, size) {
     const [a, b] = ends;
     shape('wire', 0.46, { x: from.x, y: from.y, x0: a.x, y0: a.y, x1: b.x, y1: b.y, size });
@@ -127,6 +170,7 @@ export function createEffects({ reducedMotion = false } = {}) {
     const reach = Math.max(size * 1.5, ...points.map((p) => Math.hypot(p.x - from.x, p.y - from.y) + size * 0.5));
     if (look === 'rowlights' || look === 'cross') wire(from, extent(from, points, 'x', size), size);
     if (look === 'collights' || look === 'cross') wire(from, extent(from, points, 'y', size), size);
+    if (look === 'lantern') lampLight(from, points, size);
     if (look === 'gift') firework(from.x, from.y, size, reach);
     if (look === 'snowball' || look === 'roll') rolling(from, points, size, dir);
     if (look === 'globe') {
@@ -193,7 +237,7 @@ export function createEffects({ reducedMotion = false } = {}) {
   function clear() { bits = []; shapes = []; words = []; }
 
   return {
-    pop, ice, paper, ribbon, beam, text, confetti, update, draw, clear,
+    pop, ice, paper, ribbon, snow, spark, steam, beam, text, confetti, update, draw, clear,
     get busy() { return bits.length + shapes.length + words.length > 0; },
     get count() { return bits.length; },
   };

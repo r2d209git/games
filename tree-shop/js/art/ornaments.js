@@ -1,7 +1,11 @@
-// 장식 여섯. 색을 가려도 윤곽(원, 세모, 종, 육각 별, 사람, ㄴ자)으로 구별된다.
-import { COLOR, dot, rounded, blob, stroke, line, star } from './paint.js';
+// 1층의 장식 여섯과 자리마다의 물감. 나머지 층은 ornaments-2~5.js에 있다. 색을 가려도 윤곽(원, 세모, 종, 육각 별, 사람, ㄴ자)으로 구별된다.
+import { COLOR, CREAM, dot, rounded, blob, stroke, line, star } from './paint.js';
+import { FLOORS } from '../floors.js';
+import { PAINT_2 } from './ornaments-2.js';
+import { PAINT_3 } from './ornaments-3.js';
+import { PAINT_4 } from './ornaments-4.js';
+import { PAINT_5 } from './ornaments-5.js';
 
-const CREAM = '#fbf1d9';
 /** main 물감색, deep 그늘색, pale 밝은색. 테두리는 검정 대신 제 색을 아주 짙게 */
 export const TONES = [
   { main: '#d0443d', deep: '#96282f', pale: '#ff9a80', line: '#4a1119' },
@@ -108,5 +112,10 @@ function sock(ctx, t) {
   for (const x of [-21, -11, -1, 9]) line(ctx, '#dcc6b4', 2.6, [x, -36], [x, -27]);
 }
 
-const PAINT = [bauble, tree, bell, flake, cookie, sock];
-export const paintOrnament = (ctx, kind) => PAINT[kind](ctx, TONES[kind]);
+const PAINT = { bauble, tree, bell, flake, cookie, sock, ...PAINT_2, ...PAINT_3, ...PAINT_4, ...PAINT_5 };
+const SLOT = Object.fromEntries(FLOORS.flatMap(({ set }) => set.map((name, kind) => [name, kind])));
+export const FIRST_SET = FLOORS[0].set;
+export const isOrnament = (name) => name in SLOT;
+/** 장식이 놓이는 자리(0~5)의 물감 */
+export const toneOf = (name) => TONES[SLOT[name]];
+export const paintOrnament = (ctx, name) => PAINT[name](ctx, toneOf(name));

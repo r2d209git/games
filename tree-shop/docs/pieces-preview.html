@@ -21,21 +21,53 @@
 <h2>효과</h2>
 <div class="bar" id="fx"></div>
 <canvas id="stage"></canvas>
+<div id="floors"></div>
+<h2>새 장치 (코코아, 오로라, 등불 3·2·1, 눈더미, 별자리 빈칸·얹음·켜짐 / 벨트)</h2><div class="wide" id="devices"></div>
 <div id="sheets"></div>
 <h2>그림 단추</h2><div id="icons"></div>
 <script type="module">
 import { createAtlas, iconOf } from '../js/art/pieces.js';
 import { createEffects } from '../js/art/effects.js';
 import { KINDS, SPECIALS } from '../js/engine.js';
+import { FLOORS, ORNAMENT_NAMES } from '../js/floors.js';
 const dpr = Math.min(2, devicePixelRatio || 1), $ = (id) => document.getElementById(id);
 const fit = (c, w, h) => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = `${w}px`; c.style.height = `${h}px`; return c.getContext('2d'); };
 
 // 줄: 그냥, 특수 넷, 묶임, 서리 1·2, 빛 / 마지막 줄: 스노볼, 상자 1·2, 빈칸, 빈 서리
 const ROWS = [{}, ...SPECIALS.slice(0, 4).map((sp) => ({ sp })), { tied: true }, { frost: 1 }, { frost: 2 }, { glow: 1 }];
-function cell(atlas, ctx, x, y, piece, { frost = 0, box = 0, glow = 0 } = {}) {
-  atlas.drawCell(ctx, { on: true, frost: 0, box: 0 }, x, y);
+function cell(atlas, ctx, x, y, piece, { frost = 0, box = 0, glow = 0, lamp = 0, drift = false, mark = null, starred = false } = {}) {
+  atlas.drawCell(ctx, { on: true, mark, starred }, x, y);
   if (piece) atlas.draw(ctx, piece, x, y, { glow });
-  if (frost || box) atlas.drawCell(ctx, { on: false, frost, box }, x, y);
+  if (frost || box || lamp || drift || mark !== null) atlas.drawCell(ctx, { on: false, frost, box, lamp, drift, mark, starred }, x, y);
+}
+// ---- 층마다: 44px 색, 흑백, 윤곽, 그리고 88px 이름표
+const black = document.createElement('canvas');
+for (const { id, name, set } of FLOORS) {
+  const h = document.createElement('h2'), box = document.createElement('div'), c = document.createElement('canvas'), css = 44, s = Math.round(css * dpr);
+  h.textContent = `${id}층 ${name}`; box.className = 'wide'; box.append(c); c.id = `floor${id}`; $('floors').append(h, box);
+  const ctx = fit(c, css * 12, css * 5), atlas = createAtlas(s, set), big = createAtlas(s * 2, set);
+  const rowOf = (g, y) => set.forEach((_, kind) => cell(atlas, g, (kind + 0.5) * s, y, { kind }));
+  rowOf(ctx, s * 0.5);
+  // 흑백은 ctx.filter 없이 점마다 밝기로 바꾼다
+  black.width = s * 6; black.height = s; const g = black.getContext('2d', { willReadFrequently: true });
+  rowOf(g, s / 2); const px = g.getImageData(0, 0, s * 6, s);
+  for (let i = 0; i < px.data.length; i += 4) px.data[i] = px.data[i + 1] = px.data[i + 2] = px.data[i] * 0.3 + px.data[i + 1] * 0.59 + px.data[i + 2] * 0.11;
+  g.putImageData(px, 0, 0); ctx.drawImage(black, 0, s);
+  g.clearRect(0, 0, s * 6, s); set.forEach((_, kind) => atlas.draw(g, { kind }, (kind + 0.5) * s, s / 2));
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = '#f3f0e6'; g.fillRect(0, 0, s * 6, s); g.globalCompositeOperation = 'source-over'; ctx.drawImage(black, 0, s * 2);
+  ['rowlights', 'gift', 'snowball', 'collights'].forEach((sp, i) => cell(atlas, ctx, (i + 0.5) * s, s * 3.5, { kind: i, sp }));
+  cell(atlas, ctx, 4.5 * s, s * 3.5, { kind: 4, tied: true }); cell(atlas, ctx, 5.5 * s, s * 3.5, { kind: 5, shift: true });
+  set.forEach((_, kind) => cell(atlas, ctx, (kind + 0.5) * s, s * 4.5, { kind: (kind + 1) % 6 }, { mark: kind }));
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f3f0e6'; ctx.font = `${11 * dpr}px sans-serif`;
+  set.forEach((n, kind) => { const x = (7 + (kind % 3) * 2) * s, y = (1.1 + Math.floor(kind / 3) * 2.45) * s; cell(big, ctx, x, y, { kind }); ctx.fillText(ORNAMENT_NAMES[n], x, y + s * 1.25); });
+}
+for (const css of [44, 88]) {
+  const c = document.createElement('canvas'), s = Math.round(css * dpr), ctx = fit(c, css * 9.4, css * 3), a = createAtlas(s, FLOORS[8].set), at = (i) => (i + 0.7) * s;
+  c.id = `dev${css}`; $('devices').append(c);
+  cell(a, ctx, at(0), s / 2, { kind: -1, item: 'cocoa' }); cell(a, ctx, at(1), s / 2, { kind: 0, shift: true });
+  [3, 2, 1].forEach((lamp, i) => cell(a, ctx, at(2 + i), s / 2, null, { lamp }));
+  cell(a, ctx, at(5), s / 2, null, { drift: true }); cell(a, ctx, at(6), s / 2, null, { mark: 0 }); cell(a, ctx, at(7), s / 2, { kind: 1 }, { mark: 3 }); cell(a, ctx, at(8), s / 2, { kind: 2 }, { starred: true });
+  [1, -1].forEach((dir, r) => { for (let i = 0; i < 9; i++) cell(a, ctx, at(i), (r + 1.5) * s, null); a.drawBelt(ctx, at(0), (r + 1.5) * s, 9, dir, r * 0.3); for (let i = 0; i < 7; i++) a.draw(ctx, i === 6 ? { kind: -1, item: 'cocoa' } : { kind: i }, at(i), (r + 1.5) * s); });
 }
 for (const css of [44, 64, 96]) {
   const h = document.createElement('h2'), box = document.createElement('div'), c = document.createElement('canvas');
@@ -47,7 +79,7 @@ for (const css of [44, 64, 96]) {
   cell(atlas, ctx, s * 0.5, y, { kind: -1, sp: 'globe' }); cell(atlas, ctx, s * 1.5, y, null, { box: 1 }); cell(atlas, ctx, s * 2.5, y, null, { box: 2 });
   cell(atlas, ctx, s * 3.5, y, null); cell(atlas, ctx, s * 4.5, y, null, { frost: 1 }); cell(atlas, ctx, s * 5.5, y, { kind: -1, sp: 'globe', tied: true });
 }
-for (const what of [...KINDS, ...SPECIALS, 'frost', 'box', 'tongs', 'hands', 'shake', 'star', 'warmth']) {
+for (const what of [...KINDS, ...SPECIALS, 'frost', 'box', 'cocoa', 'lamp', 'drift', 'star_mark', 'belt', 'aurora', 'tongs', 'hands', 'shake', 'star', 'warmth']) {
   const f = document.createElement('figure'), c = iconOf(what, 56 * dpr);
   c.style.width = c.style.height = '56px'; f.append(c, what); $('icons').append(f);
 }
@@ -68,6 +100,7 @@ const PLAY = {
   '선물': () => fx.beam('gift', mid, [at(2, 3), at(4, 5)], S), '눈덩이': () => fx.beam('snowball', mid, col.slice(4), S, [0, 1]),
   '큰 눈덩이': () => fx.beam('roll', at(0, 4), all.filter((p) => Math.abs(p.y - mid.y) < S * 1.5), S, [1, 0]),
   '스노볼': () => fx.beam('globe', mid, all.filter((_, i) => kindAt(i) === 2), S), '전부': () => fx.beam('all', mid, all, S),
+  '등불': () => fx.beam('lantern', mid, [...row, ...col], S), '눈더미': () => fx.snow(mid.x, mid.y, S), '별자리': () => fx.spark(mid.x, mid.y, S), '코코아': () => fx.steam(mid.x, mid.y, S),
   '글씨': () => fx.text('12번 이어짐  +2400', at(7, 0).x, at(7, 0).y, S * 0.5), '색종이': () => fx.confetti(S * W, S * H),
 };
 for (const [name, go] of Object.entries(PLAY)) { const b = document.createElement('button'); b.textContent = name; b.onclick = go; $('fx').append(b); }

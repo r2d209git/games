@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CREDIT, TRACKS, createAudio, createLibrary } from '../js/audio.js';
-import { SFX_NAMES, ceilingCurve, chainMidi } from '../js/sfx.js';
+import { FLOORS } from '../js/floors.js';
+import { SFX_NAMES, ceilingCurve, chainMidi, createKit, playSfx } from '../js/sfx.js';
 
-const SFX = 'pick swap nope pop frost box ribbon lights gift roll globe make shuffle tool star win lose button bulb'.split(' ');
-const SONGS = ['town', 'shop1', 'shop2', 'shop3'];
+const SFX = 'pick swap nope pop frost box ribbon lights gift roll globe make shuffle tool star win lose button bulb deliver belt aurora lamp drift star_on floor'.split(' ');
+const SONGS = ['town', ...FLOORS.map((f) => f.music)];
 const tick = () => new Promise((r) => { setTimeout(r, 5); });
 
 // ── 가짜 Web Audio: 만든 것과 상태만 적어 둔다 ──
@@ -130,12 +131,12 @@ test('전화가 와서 끊기면(iOS interrupted) 스스로 다시 연다', asyn
 test('음악 음량이 0이면 받지 않고, 올리면 그때 받는다', async () => {
   const w = world();
   w.audio.setVolume({ music: 0 });
-  w.audio.unlock(); w.audio.music('shop1');
+  w.audio.unlock(); w.audio.music('floor1');
   await tick();
   assert.deepEqual(w.fetched, []);
   w.audio.setVolume({ music: 0.5 });
   await tick();
-  assert.deepEqual(w.fetched, ['shop1.mp3']);
+  assert.deepEqual(w.fetched, ['floor1.mp3']);
   w.audio.setVolume({ music: 0 });
   assert.equal(w.songs()[0].stopped, true);
 });
@@ -143,10 +144,10 @@ test('음악 음량이 0이면 받지 않고, 올리면 그때 받는다', async
 test('곡: 받는 사이에 바꾸면 마지막 곡만 울리고, 같은 곡은 다시 시작하지 않는다', async () => {
   const w = world();
   w.audio.unlock();
-  w.audio.music('town'); w.audio.music('shop2'); w.audio.music('shop2');
+  w.audio.music('town'); w.audio.music('floor2'); w.audio.music('floor2');
   await tick();
   assert.equal(w.songs().length, 1);
-  assert.deepEqual(w.fetched, ['town.mp3', 'shop2.mp3']);
+  assert.deepEqual(w.fetched, ['town.mp3', 'floor2.mp3']);
   assert.equal(w.decoded, 1); // 버려질 곡은 풀지 않는다
   w.audio.music(null);
   assert.equal(w.songs()[0].stopped, true);
@@ -195,13 +196,25 @@ test('천장: 0은 0이고, 줄지 않으며, 1을 넘지 않는다', () => {
   assert.ok(curve.every((v, i) => Math.abs(v) < 0.97 && (i === 0 || v >= curve[i - 1])));
 });
 
-test('곡 파일: 넷 다 mp3이고 합쳐 8MB 이하이며, 출처에 곡 이름·저작자·라이선스가 있다', () => {
-  const sizes = SONGS.map((id) => {
+test('곡 파일: 모두 mp3이고 곡마다 2MB 이하이며, 출처에 곡 이름·저작자·라이선스가 있다', () => {
+  SONGS.forEach((id) => {
     const bytes = readFileSync(new URL(`../audio/${id}.mp3`, import.meta.url));
     assert.ok(bytes.subarray(0, 3).toString() === 'ID3' || bytes[0] === 0xff, id);
     assert.ok(bytes.length > 500_000, `${id}: 잘린 듯하다`);
-    return bytes.length;
+    assert.ok(bytes.length <= 2_000_000, `${id}: 2MB가 넘는다`);
   });
-  assert.ok(sizes.reduce((a, b) => a + b) <= 8_000_000);
   [...Object.values(TRACKS), 'Kevin MacLeod', 'incompetech.com', 'CC BY 4.0', 'creativecommons.org/licenses/by/4.0'].forEach((part) => assert.ok(CREDIT.includes(part), part));
+});
+
+test('효과음: 새 층이 열리는 소리는 1.5초 안에 끝난다', () => {
+  const ctx = new (class {
+    sampleRate = 8000;
+    createBuffer(c, length) { return { getChannelData: () => new Float32Array(length) }; }
+  })();
+  const node = () => Object.assign({ connect: (to) => to, disconnect() {}, start() {}, stop() {} },
+    Object.fromEntries(['gain', 'frequency', 'Q', 'threshold', 'knee', 'ratio', 'attack', 'release'].map((name) => [name, new Param()])));
+  for (const kind of ['Gain', 'BiquadFilter', 'DynamicsCompressor', 'Convolver', 'WaveShaper', 'Oscillator', 'BufferSource']) ctx[`create${kind}`] = node;
+  const kit = createKit(ctx);
+  playSfx(kit, 'floor', 0);
+  assert.ok(Math.max(...kit.ends) <= 1.5);
 });

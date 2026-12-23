@@ -1,11 +1,11 @@
 // 장식 도장첩. 모든 그림을 미리 구워 두고, 매 프레임에는 drawImage만 한다.
 import { KINDS, SPECIALS } from '../engine.js';
-import { COLOR, newCanvas, layer, stamp, carve, dot, rounded, blob, stroke, line, star, bow, bulb } from './paint.js';
-import { TONES, paintOrnament } from './ornaments.js';
+import { COLOR, CREAM, newCanvas, layer, stamp, carve, dot, rounded, blob, stroke, line, star, bow, bulb, shape } from './paint.js';
+import { TONES, FIRST_SET, isOrnament, toneOf, paintOrnament } from './ornaments.js';
+import { shelf, frost, crate, lampPost, snowdrift, starCell, markBadge, starredCell, beltTile, beltRail, beltEnd } from './cells.js';
 import { paintIcon, ICONS } from './icons.js';
 
-const CREAM = '#fbf1d9';
-const ornament = (px, kind, scale = 0.98) => carve(px, (c) => paintOrnament(c, kind), { line: TONES[kind].line, scale });
+const ornament = (px, name) => carve(px, (c) => paintOrnament(c, name), { line: toneOf(name).line, scale: 0.98 });
 
 // ---- 특수 장식
 // 전구 줄은 몸을 감고 돌아 얼굴과 무늬를 가리지 않는다. 양끝 전구가 터지는 방향을 알린다
@@ -60,7 +60,7 @@ function globe(px) {
     dot(ctx, 0, 27, 34, '#fbf8ee', 16);
     ctx.restore();
   }, { line: '#1b2f55' });
-  const fir = carve(px, (c) => paintOrnament(c, 1), { line: TONES[1].line, scale: 0.46, shadow: 0 });
+  const fir = carve(px, (c) => paintOrnament(c, 'tree'), { line: TONES[1].line, scale: 0.46, shadow: 0 });
   const base = carve(px, (ctx) => {
     blob(ctx, [[-28, 22], [28, 22], [36, 43], [-36, 43]], 6, '#a86c42');
     line(ctx, COLOR.lamp, 4, [-26, 32], [26, 32]);
@@ -82,55 +82,31 @@ const tieFront = (px) => carve(px, (ctx) => {
   bow(ctx, 0, 21, 1.02, '#ee7597', '#b23a62');
 }, { line: '#511431', width: 2.4, shadow: 0.3 });
 
-// ---- 칸
-function shelf(px) {
+// 오로라 장식: 뒤로 번지는 빛 테두리와 앞의 작은 별. 장식 자체의 색은 건드리지 않는다
+const AURORA = ['#7df0c0', '#59d6e8', '#8f9cff', '#e08af0', '#ffa6c8'];
+export function auroraGlow(px) {
   return layer(px, (ctx) => {
-    rounded(ctx, -49, -49, 98, 98, 13, '#7d5138');
-    rounded(ctx, -46, -46, 92, 92, 11, '#2f1d20');
-    rounded(ctx, -46, -42, 92, 88, 11, '#432c2d');
-    const pool = ctx.createRadialGradient(0, -8, 4, 0, 0, 56);
-    pool.addColorStop(0, 'rgba(255,190,104,.3)'); pool.addColorStop(1, 'rgba(255,190,104,0)');
-    rounded(ctx, -46, -42, 92, 88, 11, pool);
-    line(ctx, 'rgba(255,205,140,.35)', 2, [-36, 45], [36, 45]);
+    const g = ctx.createLinearGradient(-42, -42, 42, 42);
+    AURORA.forEach((c, i) => g.addColorStop(i / (AURORA.length - 1), c));
+    const frame = (c) => { c.moveTo(-30, -44); c.arcTo(44, -44, 44, 44, 15); c.arcTo(44, 44, -44, 44, 15); c.arcTo(-44, 44, -44, -44, 15); c.arcTo(-44, -44, 44, -44, 15); c.closePath(); };
+    ctx.beginPath(); frame(ctx); ctx.fillStyle = '#1b2a5c'; ctx.fill();
+    ctx.globalAlpha = 0.42; ctx.fillStyle = g; ctx.fill();
+    for (const [w, a] of [[15, 0.25], [10, 0.45], [5.5, 1]]) { ctx.globalAlpha = a; ctx.strokeStyle = g; ctx.lineWidth = w; ctx.beginPath(); frame(ctx); ctx.stroke(); }
   });
 }
-// 장식 위에 덮이므로 가운데는 비쳐 보이고, 한 겹은 귀퉁이에만, 두 겹은 둘레에 눈이 쌓인다
-const DRIFT = [
-  [[-42, -42, 15], [-28, -45, 9], [-45, -27, 9], [42, 42, 15], [27, 45, 10], [45, 27, 9], [42, -44, 9], [-43, 43, 11], [-31, 46, 6]],
-  [[-41, -41, 18], [41, -41, 17], [-41, 41, 18], [41, 41, 19], [-22, -46, 13], [-3, -47, 10], [18, -46, 13], [-22, 45, 14], [0, 47, 12], [21, 45, 14], [-46, -20, 12], [-47, 0, 9], [-46, 20, 13], [46, -20, 12], [47, 1, 10], [46, 20, 13]],
-];
-function frost(px, depth) {
-  const inside = (ctx, color) => { rounded(ctx, -46, -46, 92, 92, 11, color); ctx.clip(); };
-  const drift = carve(px, (ctx) => {
-    inside(ctx, 'rgba(0,0,0,0)');
-    DRIFT[depth - 1].forEach(([x, y, r]) => dot(ctx, x, y, r, '#f6fbfd'));
-  }, { line: '#6b9dc2', width: 1.6, shadow: 0, dusk: '#4f8fbd', warm: '#b5dcf0' });
-  return layer(px, (ctx) => {
-    ctx.save(); inside(ctx, depth > 1 ? 'rgba(160,214,246,.22)' : 'rgba(160,214,246,.08)');
-    for (const x of depth > 1 ? [-18, 20] : [20]) line(ctx, 'rgba(255,255,255,.34)', 5, [x + 12, -32], [x - 6, -6]);
-    ctx.restore();
-    ctx.save(); inside(ctx, 'rgba(0,0,0,0)'); stamp(ctx, drift, px); ctx.restore();
-    const flakes = depth > 1 ? [[-34, -34], [34, 34], [34, -34], [-34, 34]] : [[-37, -37], [37, 37]];
-    for (const [x, y] of flakes) for (let i = 0; i < 3; i++) { const X = Math.cos(i * 1.047 + 0.3) * 6.5, Y = Math.sin(i * 1.047 + 0.3) * 6.5; line(ctx, '#6fa6cb', 2.4, [x - X, y - Y], [x + X, y + Y]); }
-  });
-}
-function crate(px, depth) {
+export const auroraSpark = (px) => layer(px, (ctx) => {
+  for (const [x, y, r] of [[-39, -39, 11], [40, 38, 9], [41, -40, 6]]) { star(ctx, x, y, r + 3.4, '#1b2a5c', 0.42, 0.06); star(ctx, x, y, r, '#f4fffb', 0.36, 0.06); }
+});
+export function cocoaTray(px) {
   return carve(px, (ctx) => {
-    rounded(ctx, -42, -41, 84, 83, 9, '#cf9c62');
-    if (depth > 1) {
-      for (const x of [-27, 27]) for (const y of [-25, 27]) star(ctx, x, y, 7, '#f2d3a0');
-      rounded(ctx, -8, -41, 16, 83, 0.1, COLOR.berry); rounded(ctx, -42, -8, 84, 16, 0.1, COLOR.berry);
-      bow(ctx, 0, -1, 1.5, '#e2574c', '#96282f');
-    } else {
-      rounded(ctx, -42, -41, 84, 25, 9, '#e0b478');
-      line(ctx, '#8f5f36', 3, [-42, -16], [42, -16]);
-      rounded(ctx, -9, -41, 18, 40, 1, '#f4e3bd');
-      blob(ctx, [[42, 14], [30, 19], [31, 28], [18, 31], [16, 43], [33, 42], [42, 34]], 0, '#5b3826');
-      line(ctx, '#f4dcae', 3.4, [42, 14], [30, 19], [31, 28], [18, 31], [16, 42]);
-      stroke(ctx, '#8f5f36', 4, (c) => c.arc(-20, 16, 9, 0, 7));
-      line(ctx, '#8f5f36', 4, [-20, 11], [-20, 21]); line(ctx, '#8f5f36', 4, [-25, 16], [-15, 16]);
-    }
-  }, { line: '#452413' });
+    dot(ctx, 0, 34, 44, '#8a5a3b', 10); dot(ctx, 0, 31, 43, '#d69c64', 9); dot(ctx, 0, 31, 34, '#a86c42', 5.5);
+    for (const [x, k] of [[-10, -1], [9, 1]]) stroke(ctx, '#ffffff', 6, (c) => { c.moveTo(x, -27); c.bezierCurveTo(x - 9 * k, -33, x + 9 * k, -38, x, -45); });
+    stroke(ctx, CREAM, 8.5, (c) => c.ellipse(27, 4, 10, 12, 0, 0, 7));
+    shape(ctx, CREAM, (c) => { c.moveTo(-28, -16); c.lineTo(-26, 25); c.quadraticCurveTo(-24, 34, -14, 34); c.lineTo(13, 34); c.quadraticCurveTo(23, 34, 25, 25); c.lineTo(27, -16); });
+    rounded(ctx, -27, 5, 53, 7, 1, '#d0443d'); rounded(ctx, -26, 16, 51, 7, 1, '#429c69');
+    dot(ctx, 0, -16, 28, CREAM, 10); dot(ctx, 0, -15, 22.5, '#6d3a20', 6.8);
+    rounded(ctx, -13, -21, 13, 9, 3.5, '#ffffff'); rounded(ctx, 2, -17, 12, 8, 3.5, '#ffe3e0');
+  }, { line: '#3a1a10' });
 }
 const halo = (px) => layer(px, (ctx) => {
   const g = ctx.createRadialGradient(0, 0, 18, 0, 0, 64);
@@ -143,63 +119,112 @@ const RECIPE = {
   gift, snowball, globe,
 };
 let warming = 0;
-/** cellPx: 장치 픽셀로 잰 한 칸. 크기가 바뀌면 새로 만든다 */
-export function createAtlas(cellPx) {
-  const px = Math.max(8, Math.round(cellPx));
-  const plain = KINDS.map((_, k) => ornament(px, k)), baked = new Map();
-  const back = tieBack(px), front = tieFront(px), shine = halo(px), floor = shelf(px), ball = packedSnow(px);
-  const ice = [null, frost(px, 1), frost(px, 2)], crates = [null, crate(px, 1), crate(px, 2)];
-  const half = floor.width / 2;
+/** cellPx: 장치 픽셀로 잰 한 칸. set: 그 층의 장식 이름 여섯. 둘 중 하나가 바뀌면 새로 만든다 */
+export function createAtlas(cellPx, set = FIRST_SET) {
+  const px = Math.max(8, Math.round(cellPx)), baked = new Map();
+  const plain = set.map((name) => ornament(px, name));
+  const once = (key, make) => { if (!baked.has(key)) baked.set(key, make()); return baked.get(key); };
+  const floor = shelf(px), half = floor.width / 2;
+  const ART = {
+    shine: () => halo(px), tieBack: () => tieBack(px), tieFront: () => tieFront(px), ball: () => packedSnow(px),
+    frost1: () => frost(px, 1), frost2: () => frost(px, 2), box1: () => crate(px, 1), box2: () => crate(px, 2),
+    cocoa: () => cocoaTray(px), auroraGlow: () => auroraGlow(px), auroraSpark: () => auroraSpark(px),
+    lamp1: () => lampPost(px, 1), lamp2: () => lampPost(px, 2), lamp3: () => lampPost(px, 3), drift: () => snowdrift(px),
+    starred: () => starredCell(px), rail: () => beltRail(px), beltEnd: () => beltEnd(px), 'belt1': () => beltTile(px, 1), 'belt-1': () => beltTile(px, -1),
+  };
+  const art = (key) => once(key, ART[key]);
+  const markArt = (kind) => once(`mark${kind}`, () => starCell(px, plain[kind], TONES[kind]));
+  const badgeArt = (kind) => once(`badge${kind}`, () => markBadge(px, plain[kind], TONES[kind]));
+  const specialArt = (sp, kind) => (sp === 'globe' ? once(sp, () => globe(px)) : once(sp + kind, () => RECIPE[sp](px, kind, plain[kind], art('ball'))));
 
-  function specialArt(sp, kind) {
-    const key = sp === 'globe' ? sp : `${sp}${kind}`;
-    if (!baked.has(key)) baked.set(key, RECIPE[sp](px, kind, plain[kind], ball));
-    return baked.get(key);
-  }
-  // 특수 장식은 첫 화면을 막지 않게 한 장씩 틈틈이 굽는다. 그 전에 필요해지면 그 자리에서 굽는다
-  const jobs = [['globe', -1], ...KINDS.flatMap((_, k) => SPECIALS.filter((sp) => sp !== 'globe').map((sp) => [sp, k]))];
+  // 첫 화면을 막지 않게 나머지는 한 장씩 틈틈이 굽는다. 그 전에 필요해지면 그 자리에서 굽는다
+  const jobs = [
+    ...Object.keys(ART).map((key) => () => art(key)), () => specialArt('globe', -1),
+    ...set.flatMap((_, k) => SPECIALS.filter((sp) => sp !== 'globe').map((sp) => () => specialArt(sp, k))),
+  ];
   const turn = ++warming;
-  const warmUp = () => { if (turn !== warming || !jobs.length) return; specialArt(...jobs.shift()); setTimeout(warmUp, 24); };
+  const warmUp = () => { if (turn !== warming || !jobs.length) return; jobs.shift()(); setTimeout(warmUp, 24); };
   setTimeout(warmUp, 60);
 
-  function draw(ctx, { kind, sp, tied }, x, y, { scale = 1, sx = 1, sy = 1, rot = 0, alpha = 1, glow = 0 } = {}) {
+  function draw(ctx, { kind, sp, tied, item, shift }, x, y, { scale = 1, sx = 1, sy = 1, rot = 0, alpha = 1, glow = 0 } = {}) {
     if (alpha <= 0) return;
-    const art = sp ? specialArt(sp, kind) : plain[kind];
-    if (!art) return;
+    const toy = item === 'cocoa' ? art('cocoa') : sp ? specialArt(sp, kind) : plain[kind];
+    if (!toy) return;
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
     ctx.scale(scale * sx, scale * sy);
     const base = ctx.globalAlpha * Math.min(1, alpha);
-    if (glow > 0) { ctx.globalAlpha = base * Math.min(1, glow); ctx.drawImage(shine, -half, -half); }
+    if (glow > 0) { ctx.globalAlpha = base * Math.min(1, glow); ctx.drawImage(art('shine'), -half, -half); }
     ctx.globalAlpha = base;
-    if (tied) ctx.drawImage(back, -half, -half);
-    ctx.drawImage(art, -half, -half);
-    if (tied) ctx.drawImage(front, -half, -half);
+    if (shift) ctx.drawImage(art('auroraGlow'), -half, -half);
+    if (tied) ctx.drawImage(art('tieBack'), -half, -half);
+    if (shift) ctx.drawImage(toy, -half * 0.88, -half * 0.88, half * 1.76, half * 1.76);
+    else ctx.drawImage(toy, -half, -half);
+    if (tied) ctx.drawImage(art('tieFront'), -half, -half);
+    if (shift) ctx.drawImage(art('auroraSpark'), -half, -half);
     ctx.restore();
   }
   // 판은 선반만 먼저 깔고, 서리와 상자는 on 없이 불러 장식 위에 덮는다
-  function drawCell(ctx, { on, frost: cold, box }, x, y) {
-    const left = Math.round(x - half), top = Math.round(y - half);
-    if (on) ctx.drawImage(floor, left, top);
-    if (cold > 0) ctx.drawImage(ice[Math.min(2, cold)], left, top);
-    if (box > 0) ctx.drawImage(crates[Math.min(2, box)], left, top);
+  function drawCell(ctx, { on, frost: cold, box, lamp, drift, mark, starred }, x, y) {
+    const left = Math.round(x - half), top = Math.round(y - half), put = (image) => ctx.drawImage(image, left, top);
+    if (on) {
+      put(floor);
+      if (starred) put(art('starred'));
+      else if (plain[mark]) { put(markArt(mark)); put(badgeArt(mark)); }
+    } else if (plain[mark] && !starred) put(badgeArt(mark)); // 장식 위에 다시 얹으면 표가 가려지지 않는다
+    if (cold > 0) put(art(`frost${Math.min(2, cold)}`));
+    if (box > 0) put(art(`box${Math.min(2, box)}`));
+    if (lamp > 0) put(art(`lamp${Math.min(3, lamp)}`));
+    if (drift) put(art('drift'));
   }
-  return { draw, drawCell, size: px };
+  /** 선반 위, 장식 아래에 까는 벨트. phase가 0에서 1로 가면 한 칸 움직인다 */
+  function drawBelt(ctx, x0, y, cells, dir, phase = 0) {
+    const left = Math.round(x0 - px / 2), top = Math.round(y - px / 2), tile = art(dir < 0 ? 'belt-1' : 'belt1');
+    const run = Math.round((((phase * (dir < 0 ? -1 : 1)) % 1) + 1) % 1 * px);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(left, top, px * cells, px); ctx.clip();
+    for (let i = run ? -1 : 0; i < cells; i++) ctx.drawImage(tile, left + i * px + run, top);
+    for (let i = 0; i < cells; i++) ctx.drawImage(art('rail'), left + i * px, top);
+    ctx.restore();
+    for (const x of [left, left + px * cells]) ctx.drawImage(art('beltEnd'), Math.round(x - half), Math.round(y - half));
+  }
+  return { draw, drawCell, drawBelt, size: px };
 }
 
-/** 단추와 주문표에 쓰는 그림 한 장 */
-export function iconOf(what, px) {
-  const fit = px * (what.endsWith('lights') ? 0.8 : 0.94), kind = KINDS.indexOf(what);
+// ---- 단추와 주문표에 쓰는 그림 한 장
+const frostIcon = (px) => {
+  const ice = frost(px, 2), flake = ornament(px, 'flake');
+  return carve(px, (c) => { rounded(c, -43, -43, 86, 86, 12, '#5f9cc8'); stamp(c, ice, px, 0, 0, 0.93); stamp(c, flake, px, 0, 0, 0.5); }, { line: '#38547a', dusk: '#3d6f9c', warm: '#b5dcf0' });
+};
+const starMarkIcon = (px) => carve(px, (c) => {
+  rounded(c, -43, -43, 86, 86, 14, '#14264d');
+  line(c, '#b9cdf5', 3.4, [-28, 25], [-15, -4], [10, -23], [29, -29]);
+  star(c, 4, 6, 25, '#ffd67c', 0.5, 0.12);
+  for (const [x, y, r] of [[-28, 25, 9], [-17, -5, 7], [29, -29, 10]]) star(c, x, y, r, '#fff6d2', 0.45, 0.08);
+}, { line: '#0b142c' });
+const beltIcon = (px) => carve(px, (c) => {
+  rounded(c, -44, -17, 88, 40, 20, '#c98b52'); rounded(c, -39, -12, 78, 30, 15, '#355f5a');
+  for (const x of [-25, 0, 25]) { dot(c, x, 3, 9, '#c98b52'); dot(c, x, 3, 3.4, '#3a1e12'); }
+  line(c, '#ffcf6e', 9, [-24, -33], [22, -33]); line(c, '#ffcf6e', 9, [10, -44], [23, -33], [10, -22]);
+}, { line: '#3a1e12' });
+const auroraIcon = (px, set) => {
+  const glow = auroraGlow(px), toy = ornament(px, set[5]), spark = auroraSpark(px);
+  return layer(px, (c) => { stamp(c, glow, px, 0, 0, 0.94); stamp(c, toy, px, 0, 0, 0.8); stamp(c, spark, px, 0, 0, 0.94); });
+};
+const DEVICE = {
+  box: (px) => crate(px, 2), frost: frostIcon, cocoa: cocoaTray, lamp: (px) => lampPost(px, 1), drift: snowdrift,
+  star_mark: starMarkIcon, belt: beltIcon, aurora: auroraIcon,
+};
+/** 자리 이름(KINDS)은 set의 그 자리 장식을 준다. 'star'는 보상 별이고, 별 장식이 든 set을 함께 줄 때만 별 장식이다 */
+export function iconOf(what, px, set = FIRST_SET) {
+  const fit = px * (what.endsWith('lights') ? 0.8 : 0.94), slot = KINDS.indexOf(what);
   let art;
-  if (kind >= 0) art = ornament(fit, kind);
-  else if (SPECIALS.includes(what)) art = RECIPE[what](fit, 0, ornament(fit, 0), what === 'snowball' && packedSnow(fit));
-  else if (what === 'box') art = crate(fit, 2);
-  else if (what === 'frost') {
-    const ice = frost(fit, 2), flake = ornament(fit, KINDS.indexOf('flake'));
-    art = carve(fit, (c) => { rounded(c, -43, -43, 86, 86, 12, '#5f9cc8'); stamp(c, ice, fit, 0, 0, 0.93); stamp(c, flake, fit, 0, 0, 0.5); }, { line: '#38547a', dusk: '#3d6f9c', warm: '#b5dcf0' });
-  }
-  else if (ICONS.includes(what)) art = carve(fit, (c) => paintIcon(c, what), { line: COLOR.ink });
+  if (slot >= 0) art = ornament(fit, set[slot]);
+  else if (SPECIALS.includes(what)) art = RECIPE[what](fit, 0, ornament(fit, set[0]), what === 'snowball' && packedSnow(fit));
+  else if (DEVICE[what]) art = DEVICE[what](fit, set);
+  else if (ICONS.includes(what) && !set.includes(what)) art = carve(fit, (c) => paintIcon(c, what), { line: COLOR.ink });
+  else if (isOrnament(what)) art = ornament(fit, what);
   else throw new Error(`모르는 그림입니다: ${what}`);
   const out = newCanvas(px);
   out.getContext('2d').drawImage(art, (out.width - art.width) / 2, (out.height - art.height) / 2);

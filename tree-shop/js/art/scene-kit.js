@@ -38,8 +38,8 @@ export function scaleOf(ctx) { const m = ctx.getTransform(); return clamp(Math.h
 
 // 정적인 층은 이름마다 하나만 둔다. version(크기·켜진 수 등)이 같으면 다시 그리지 않는다.
 const layers = new Map();
-export function layer(ctx, name, version, w, h, paint) {
-  const scale = scaleOf(ctx), key = `${version}|${w}|${h}|${scale}`, kept = layers.get(name);
+export function layer(ctx, name, version, w, h, paint, most = MAX_SCALE) {
+  const scale = Math.min(scaleOf(ctx), most), key = `${version}|${w}|${h}|${scale}`, kept = layers.get(name);
   if (kept?.key === key) return kept.canvas;
   const canvas = canvasOf(w * scale, h * scale), g = canvas.getContext('2d');
   g.scale(scale, scale);
@@ -116,4 +116,37 @@ export function line(ctx, color, width, build) {
   ctx.beginPath();
   build(ctx);
   ctx.stroke();
+}
+
+// 위에서 아래로 물드는 네모. stops는 [자리, 색] 목록
+export function wash(g, x, y, w, h, stops) {
+  const fill = g.createLinearGradient(0, y, 0, y + h);
+  for (const [k, color] of stops) fill.addColorStop(k, color);
+  g.fillStyle = fill; g.fillRect(x, y, w, h);
+}
+// (x, y)를 원점으로, s배로 그린다
+export function at(g, x, y, s, draw, rot = 0) {
+  g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(s, s); draw(g); g.restore();
+}
+// 물결치는 능선: y(x) 아래를 모두 채운다
+export function ridge(g, w, bottom, color, yAt, step = 10) {
+  g.fillStyle = color; g.beginPath(); g.moveTo(0, bottom);
+  for (let x = 0; x <= w + step; x += step) g.lineTo(x, yAt(x));
+  g.lineTo(w + step, bottom); g.fill();
+}
+export function pine(g, x, y, s, color, snow = 0) {
+  g.fillStyle = color;
+  for (let i = 0; i < 3; i++) { const Y = y - s * (0.12 + i * 0.26), W = s * (0.34 - i * 0.075); g.fill(poly([x - W, Y], [x, Y - s * 0.44], [x + W, Y])); }
+  g.fillRect(x - s * 0.04, y - s * 0.14, s * 0.08, s * 0.15);
+  if (snow) for (let i = 0; i < 3; i++) { const Y = y - s * (0.12 + i * 0.26), W = s * (0.34 - i * 0.075); g.fillStyle = `rgba(232,240,243,${snow})`; g.fill(poly([x - W * 0.62, Y - s * 0.16], [x, Y - s * 0.45], [x + W * 0.3, Y - s * 0.3], [x, Y - s * 0.2], [x - W * 0.3, Y - s * 0.24])); }
+}
+// 떨어지는 눈. slant가 크면 바람에 눕는다
+export function snowfall(ctx, { x = 0, y = 0, w, h }, t, { n = 24, fall = 18, slant = 0, size = 1.4, color = 'rgba(243,240,230,.75)', seed = 3 } = {}) {
+  const r = random(seed), wrap = (v, m) => ((v % m) + m) % m;
+  ctx.fillStyle = color; ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const z = 0.5 + r(), X = x + wrap(r() * w + t * slant * z + Math.sin(t * 0.7 + i) * 6, w), Y = y + wrap(r() * h + t * fall * z, h);
+    ctx.moveTo(X + size * z, Y); ctx.arc(X, Y, size * z, 0, Math.PI * 2);
+  }
+  ctx.fill();
 }

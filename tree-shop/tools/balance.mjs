@@ -43,7 +43,7 @@ async function main() {
   })));
   const rows = LEVELS.slice(o.from - 1, o.to).map((level) => rowOf(level, found));
   rows.forEach((r) => console.log(o.tune ? tuneLine(r) : line(r)));
-  if (o.json) writeFileSync(o.json, JSON.stringify(rows.map((r) => ({ id: r.id, moves: r.moves, novice: r.novice.rate, regular: r.regular.rate, games: r.regular.games, scores: [quantile(r.regular.scores, 0.4), quantile(r.regular.scores, 0.8)] }))));
+  if (o.json) writeFileSync(o.json, JSON.stringify(rows.map((r) => ({ id: r.id, moves: r.moves, novice: r.novice.rate, regular: r.regular.rate, ...(o.tune && { turns: { novice: r.novice.turns, regular: r.regular.turns } }), games: r.regular.games, scores: [quantile(r.regular.scores, 0.4), quantile(r.regular.scores, 0.8)] }))));
 }
 function rowOf(level, found) {
   const of = (bot) => {

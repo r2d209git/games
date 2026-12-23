@@ -3,13 +3,19 @@ import { SFX_NAMES, createKit, playSfx } from './sfx.js';
 
 export const TRACKS = {
   town: 'Frost Waltz',
-  shop1: 'Divertimento K131',
-  shop2: 'Winter Chimes',
-  shop3: 'Dance of the Sugar Plum Fairy',
+  floor1: 'Divertimento K131',
+  floor2: 'Winter Chimes',
+  floor3: 'Up on a Housetop',
+  floor4: 'Suave Standpipe',
+  floor5: 'Daily Beetle',
+  floor6: 'Fairytale Waltz',
+  floor7: 'Enchanted Journey',
+  floor8: 'The Snow Queen',
+  floor9: 'Dance of the Sugar Plum Fairy',
 };
 // 출처 표시는 CC BY 4.0의 조건이므로 지우지 말 것(설정 화면에 보인다)
 export const CREDIT = `음악: ${Object.values(TRACKS).map((title) => `"${title}"`).join(', ')} — Kevin MacLeod (incompetech.com). `
-  + 'Creative Commons 저작자표시 4.0(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)으로 쓰며, 앞뒤와 음량을 다듬었습니다.';
+  + 'Creative Commons 저작자표시 4.0(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)으로 쓰며, 길이와 음량을 다듬었습니다.';
 
 const FADE_IN = 0.8;
 const FADE_OUT = 1.2;

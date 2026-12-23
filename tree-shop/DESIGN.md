@@ -49,3 +49,32 @@ frost 서리(1~2겹, 그 칸을 지우면 녹음) · box 포장 상자(1~2겹, �
 
 ## 모바일 웹이 1순위 (사용자 확인)
 휴대폰의 Safari·Chrome·삼성 인터넷에서 주소로 바로 연다. 폭 320~430, 노치와 홈 막대(safe-area), 주소창이 접히는 높이(dvh)를 견딘다. 조작은 한 손가락 밀기와 톡 치기뿐이고 단추는 44px 이상. hover에 기대지 않는다. DPR은 2까지만 그리고, 중급 폰에서 한 프레임 8ms 이하. 첫 화면에 받는 양은 곡을 빼고 300KB 이하. Safari에 없는 기능(ctx.filter, OffscreenCanvas 의존, navigator.vibrate 의존)은 쓰지 않거나 없어도 되게 한다.
+
+# 2판: 아홉 층 (사용자 요청: "층마다 배경·음악·아이템이 차이가 없어 지루하다. 새 퍼즐 요소도 단계마다 더해져야 한다")
+층의 정의는 `js/floors.js`(lead)가 정본이다. **층이 바뀌면 한눈에 다른 곳이어야 한다.** 오리지널·비종교·모바일 우선 규칙은 그대로다.
+
+## 엔진 (담당 levels)
+기존 규칙, 함수, steps는 그대로 두고 더한다. 상태에 `v: 2`. 새 규칙이 없는 판은 전과 똑같이 돈다.
+맵 글자: `c` 코코아 잔 · `l` 등불(3번) · `a` 오로라 장식 · `s` 눈더미 · `0`~`5` 별자리 칸(그 번호의 장식). 벨트는 레벨의 `belts: [{y, dir: 1|-1}]`.
+- 칸: `{on, frost, box, lamp, drift, mark, piece}`. lamp는 남은 횟수(0이면 없음), drift는 true/false, mark는 장식 번호 또는 null(켜지면 null이 되고 `starred: true`).
+- 조각: `{id, kind, sp, tied, item, shift}`. 코코아 잔은 `item:'cocoa', kind:-1`: 바꿔 옮길 수는 있으나(옮긴 결과 짝이 생길 때만) 짝이 안 되고 터지지도 않는다. 자기 줄의 가장 아래 있는 칸에 닿으면 배달된다. shift는 오로라 장식.
+- 등불과 눈더미는 칸을 차지하고 상자처럼 낙하를 막는다. 옆에서 맞추거나 특수 장식이 닿으면 등불 횟수가 준다(clear 하나에 한 번). 0이 되면 등불이 가로세로 한 줄을 비추고 사라진다. 눈더미는 한 번에 치워지고, 한 수 동안 하나도 안 치웠으면 이웃한 보통 장식 한 칸으로 번진다(특수·묶인·코코아 칸 제외).
+- 한 수의 끝 순서: 치우고 떨어지기 → 배달 → 벨트 → 오로라 → 눈더미 → 생긴 짝 처리 → 막힘 검사. 도구를 쓸 때는 벨트·오로라·눈더미가 움직이지 않는다. 벨트 줄은 막는 칸(상자·등불·눈더미·없는 칸·묶인 장식)이 없는 줄에만 둔다.
+- 새 steps: `{t:'deliver', items:[{i,id}], view}` · `{t:'belt', moves:[{id,from,to}]}`(끝에서 반대쪽으로 도는 조각도 from,to로) · `{t:'aurora', changed:[{i,id,kind}]}` · `{t:'drift', grown:[{from,i,id}], view}` · 등불은 `{t:'fire', look:'lantern', i, cells}` 뒤에 clear.
+- clear에 더하는 것: `lamps:[{i,left}]`, `drifts:[i]`, `marks:[i]`. view.cells에 `lamp, drift, mark, starred`.
+- 주문 이름에 더하는 것: `cocoa`, `lamp`, `drift`, `star`.
+- 코코아 잔이나 별자리 때문에 도저히 못 깨는 판이 생기지 않아야 한다.
+
+## 그림 약속 (담당 art)
+- `createAtlas(cellPx, set)`, `iconOf(what, px, set)`. set은 floors.js의 장식 이름 여섯. 안 주면 1층. what이 KINDS 이름이면 set의 같은 자리 그림을 준다. 새 장식은 48종.
+- `atlas.draw(ctx, {kind, sp, tied, item, shift}, …)`: item 'cocoa'는 김 나는 머그잔 쟁반, shift는 오로라 빛 테두리. `atlas.drawCell(ctx, {on, frost, box, lamp, drift, mark, starred}, x, y)`: on은 바닥(여기에 mark·starred 그림 포함), 나머지는 위에 덮는 것. `atlas.drawBelt(ctx, x0, y, cells, dir, phase)`: x0,y는 첫 칸의 중심, phase 0~1.
+- iconOf에 더하는 what: `cocoa lamp drift star_mark belt aurora`, 그리고 장식 이름 자체(`'teddy'` 등).
+- effects에 더하는 것: beam의 look `'lantern'`, `snow(x,y,size)`(눈더미 치움), `spark(x,y,size)`(별자리 켜짐), `steam(x,y,size)`(코코아 배달).
+- 같은 층의 여섯이 44px에서 색과 윤곽 모두로 구별돼야 한다. 자리의 색 계열(빨강 초록 금색 하늘 갈색 보라)을 지킨다. 여는 데 걸리는 시간이 늘지 않게 그 층의 여섯만 굽는다.
+
+## 장면 약속 (담당 scenes)
+- `drawShop(ctx, w, h, t, {floor})` floor 1~9: 색만이 아니라 **장소, 시간대, 빛, 가구, 움직이는 것**이 모두 달라야 한다(예: 연못은 야외 빙판과 버드나무, 공방은 톱니와 기차, 오로라 언덕은 하늘에 빛의 커튼, 전망대는 돔과 은하수). 가운데 판이 놓이는 곳은 차분하게.
+- `drawTown`: 층이 바뀔 때 트리와 뒤 배경이 함께 달라진다. 아래 골목에서 위 별하늘까지 고도가 오르는 느낌. 층마다 가지의 장식·잎빛·눈의 양이 다르고, 아직 못 간 층은 옅은 안개로 가려 궁금하게. 전구 자리(bulbAt)는 바꾸지 않는다. 층 경계의 y를 주는 `floorBand(id, w)` → `{top, bottom}`을 더한다.
+
+## 소리 약속 (담당 audio)
+- 곡 id: `town`, `floor1`~`floor9`. 층마다 악기와 빠르기가 확실히 다르게. 효과음에 더하는 이름: `deliver belt aurora lamp drift star_on floor`(새 층이 열리는 소리, 1.5초 이내).

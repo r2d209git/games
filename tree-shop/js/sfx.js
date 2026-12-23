@@ -10,7 +10,7 @@ const FIRST_NOTE = 72; // 연쇄 1 = 도(523Hz)
 const TOP_CHAIN = 11; // 그 위로는 더 올리지 않는다(2093Hz)
 const TOP_NOTE = 96;
 const KIND_BODY = [1, 0.84, 1.26, 1.5, 0.75, 0.67]; // 장식마다 나무 몸통의 크기가 다르다
-const ALWAYS = new Set(['win', 'lose', 'star', 'globe', 'bulb']);
+const ALWAYS = new Set(['win', 'lose', 'star', 'globe', 'bulb', 'deliver', 'lamp', 'star_on', 'floor']);
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
@@ -212,6 +212,36 @@ const SOUNDS = {
     [60, 67].forEach((midi) => comb(k, t + 0.72, { midi, gain: 0.16, dur: 1.5 }));
   },
   lose: (k, t) => melody(k, t, [76, 74, 72, 67], 0.22, { gain: 0.19, dur: 1.1 }),
+  // 코코아 배달: 쟁반에 잔이 놓이고 김이 오른다
+  deliver(k, t) {
+    wood(k, t, { f: 430, gain: 0.36 });
+    melody(k, t + 0.07, [79, 84], 0.09, { gain: 0.2, dur: 0.7 });
+    hiss(k, t + 0.1, { f: 1400, to: 2800, dur: 0.35, attack: 0.12, gain: 0.12 });
+  },
+  // 벨트: 나무 톱니가 네 번 물린다. 수마다 울리므로 여리게
+  belt: (k, t) => [0, 0.06, 0.12, 0.18].forEach((d, i) => wood(k, t + d, { f: i % 2 ? 410 : 480, gain: 0.17, dur: 0.045 })),
+  // 오로라: 미끄러져 오르는 두 음. 수마다 울리므로 여리게
+  aurora(k, t) {
+    tone(k, t, { f: hz(72), to: hz(76), dur: 0.55, attack: 0.15, gain: 0.12 });
+    tone(k, t + 0.06, { f: hz(79), to: hz(83), dur: 0.55, attack: 0.15, gain: 0.09 });
+  },
+  // 등불: 심지에 불이 붙고 빛이 퍼진다
+  lamp(k, t) {
+    hiss(k, t, { f: 700, to: 2400, dur: 0.22, attack: 0.05, gain: 0.3 });
+    melody(k, t + 0.08, [72, 79, 84], 0.05, { gain: 0.18, dur: 0.8 });
+  },
+  // 눈더미: 뽀드득
+  drift: (k, t) => [0, 0.07].forEach((d, i) => hiss(k, t + d, { f: 1100 + i * 300, to: 700, q: 1.3, dur: 0.1, attack: 0.015, gain: 0.36 })),
+  star_on(k, t) {
+    melody(k, t, [84, 91], 0.07, { gain: 0.18, dur: 0.9 });
+    sleigh(k, t + 0.07, { gain: 0.08 });
+  },
+  // 새 층: 문을 두드리고 열리며 오르골이 오른다(1.5초 이내)
+  floor(k, t) {
+    [0, 0.1].forEach((d) => wood(k, t + d, { f: 380, gain: 0.34 }));
+    melody(k, t + 0.22, [67, 72, 76, 79, 84], 0.09, { gain: 0.19, dur: 0.8 });
+    sleigh(k, t + 0.6, { gain: 0.12, dur: 0.3 });
+  },
 };
 
 export const SFX_NAMES = Object.keys(SOUNDS);

@@ -68,6 +68,7 @@ export function carve(px, paint, { line = COLOR.ink, scale = 1, width = 3, shado
   o.drawImage(rim, 0, 0);
   o.shadowColor = 'transparent';
   o.drawImage(body, 0, 0);
+  for (const c of [flat, body, scratch, shade, lit, rim]) c.width = c.height = 0; // iOS는 버린 캔버스도 한도에 셈하므로 바로 비운다
   return out;
 }
 
@@ -122,3 +123,21 @@ export function bulb(ctx, x, y, r, color) {
   dot(ctx, x, y, r, color);
   dot(ctx, x, y + r * 0.1, r * 0.55, '#fff6d2');
 }
+export const CREAM = '#fbf1d9';
+/** trace가 그은 길을 닫아 칠한다 */
+export function shape(ctx, color, trace) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); trace(ctx); ctx.closePath(); ctx.fill();
+}
+/** trace 안쪽에만 무늬를 넣는다 */
+export function inside(ctx, trace, paint) {
+  ctx.save(); ctx.beginPath(); trace(ctx); ctx.closePath(); ctx.clip();
+  paint(ctx);
+  ctx.restore();
+}
+export function turned(ctx, x, y, rot, paint, scale = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+  paint(ctx);
+  ctx.restore();
+}
+export const glint = (ctx, width, trace) => stroke(ctx, 'rgba(255,244,214,.45)', width, trace);

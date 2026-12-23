@@ -1,6 +1,6 @@
 // 진행 저장. 저장소가 막힌 브라우저(사생활 보호 모드 등)에서도 게임은 된다.
 const KEY = 'treeshop.v1';
-const EMPTY = { stars: {}, best: {}, losses: {}, volume: { music: 0.6, sfx: 0.8 }, run: null };
+const EMPTY = { stars: {}, best: {}, losses: {}, met: {}, volume: { music: 0.6, sfx: 0.8 }, run: null };
 
 export function load() {
   try {

@@ -1,10 +1,11 @@
 // 화면을 갈아 끼우고, 규칙·그림·소리·저장을 잇는다.
 import { createGame, swap, tap, useTool, starsOf } from './engine.js';
 import { LEVELS } from './levels.js';
+import { floorOf } from './floors.js';
 import { createBoard } from './board.js';
 import { createAudio } from './audio.js';
 import { load, store, cleared, withWin, withLoss, wiped } from './save.js';
-import { townScreen, shopScreen, orderCard, resultCard, settingsCard } from './screens.js';
+import { townScreen, shopScreen, floorCard, orderCard, resultCard, settingsCard } from './screens.js';
 
 const HELP_AFTER = 2, HELP_MOVES = 3;      // 두 번 모자라면 손님이 세 번 봐준다
 const app = document.getElementById('app'), sayBox = document.getElementById('say');
@@ -32,8 +33,13 @@ function town(fresh = false) {
 }
 const helperOf = (id) => ((save.losses[id] ?? 0) >= HELP_AFTER ? HELP_MOVES : 0);
 function order(id) {
-  const level = LEVELS[id - 1];
-  open(orderCard({ level, best: save.stars[id], helper: helperOf(id), onStart: () => play(id), onBack: () => (board ? town() : shut()) }));
+  const level = LEVELS[id - 1], floor = floorOf(id);
+  if (!save.met[floor.id]) {
+    sound('floor'); audio.music(floor.music);
+    open(floorCard({ floor, onOpen: () => { keep({ ...save, met: { ...save.met, [floor.id]: true } }); order(id); } }));
+    return;
+  }
+  open(orderCard({ level, best: save.stars[id], helper: helperOf(id), onStart: () => play(id), onBack: () => { if (board) town(); else { shut(); audio.music('town'); } } }));
 }
 
 function play(id, resumed = null) {
@@ -41,11 +47,11 @@ function play(id, resumed = null) {
   let game = resumed ?? createGame({ ...level, moves: level.moves + helperOf(id) }, (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
   const shop = shopScreen({ level, onPause: () => settings(true, id), onTool: tool });
   stage(shop.root);
-  audio.music(`shop${1 + ((id - 1) % 3)}`);
+  audio.music(floorOf(id).music);
   const view = (g) => ({ score: g.score, moves: g.moves, warm: g.warm, warmth: g.warmth, goals: g.goals });
-  const idleTip = () => shop.tip(id <= 3 && game.score === 0 ? level.teach : null);
+  const idleTip = () => shop.tip(level.teach && game.score === 0 ? level.teach : null);
   board = createBoard({
-    canvas: shop.canvas, sound, onView: shop.update,
+    canvas: shop.canvas, set: floorOf(id).set, sound, onView: shop.update,
     onPick: (p) => { if (!board?.tool) { if (p?.sp) shop.tip('한 번 더 누르면 그 자리에서 터져요. 옆 장식과 바꿔도 돼요.'); else idleTip(); } },
     onMove(move) {
       const r = move.tool ? useTool(game, move.tool, move.a, move.b) : 'tap' in move ? tap(game, move.tap) : swap(game, move.a, move.b);
@@ -79,7 +85,7 @@ function finish(id, level, game, shop) {
 }
 function settings(playing, id) {
   open(settingsCard({
-    volume: save.volume, credit: audio.CREDIT, playing, onClose: shut,
+    reached: floorOf(Math.min(LEVELS.length, cleared(save) + 1)).id, volume: save.volume, credit: audio.CREDIT, playing, onClose: shut,
     onVolume: (name, v) => { keep({ ...save, volume: { ...save.volume, [name]: v } }); audio.setVolume(save.volume); },
     onRetry: () => { keep({ ...save, run: null }); order(id); }, onTown: () => town(), onWipe: () => { keep(wiped(save)); town(); },
   }));
@@ -87,6 +93,6 @@ function settings(playing, id) {
 
 // 하던 판이 있으면 그 자리에서 잇는다. 휴대폰은 다른 앱을 여는 사이 페이지를 버리곤 한다.
 const { run } = save;
-const usable = run && LEVELS[run.id - 1] && Array.isArray(run.game?.cells) && run.game.cells.length === LEVELS[run.id - 1].map.join('').length;
+const usable = run?.game?.v === 2 && LEVELS[run.id - 1] && Array.isArray(run.game?.cells) && run.game.cells.length === LEVELS[run.id - 1].map.join('').length;
 if (usable) play(run.id, run.game); else town();
 globalThis.treeshop = { get board() { return board; }, get save() { return save; } }; // 자동 시험용

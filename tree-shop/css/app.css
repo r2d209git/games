@@ -40,6 +40,14 @@ h1 { flex: 1; font-size: clamp(19px, 5.6vw, 26px); font-weight: 800; letter-spac
 .town-foot { position: absolute; inset: auto 0 0; display: flex; justify-content: center; padding: 34px 16px calc(var(--low) + 18px); background: linear-gradient(#0f1a3000, #0f1a30dd); pointer-events: none; }
 .town-foot .go { pointer-events: auto; min-width: min(280px, 80vw); }
 
+/* 층 이름표: 그 층의 맨 아래 가지 옆 */
+.plate { position: absolute; right: 8px; transform: translateY(4px); padding: 3px 10px 4px; border-radius: 9px 9px 9px 2px; background: #0f1a30cc; box-shadow: inset 0 0 0 1px #ffc25c66; color: var(--snow); font-size: 12px; line-height: 1.35; pointer-events: none; }
+.plate b { margin-right: 6px; color: var(--lamp); } .plate.shut { opacity: .6; }
+.floor-name { font-size: 27px !important; color: var(--berry) !important; }
+.parade { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.parade .icon { animation: bump .5s var(--out) backwards; } .parade .icon:nth-child(2n) { animation-delay: .12s; } .parade .icon:nth-child(3n) { animation-delay: .24s; }
+.news { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #ffe6ad; text-align: left; }
+
 /* 가게 */
 .shop { display: flex; flex-direction: column; padding: calc(var(--top) + 8px) var(--side) calc(var(--low) + 8px); }
 .counter, .bench, .shelf-box { position: relative; }

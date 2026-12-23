@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bulbAt, treeHeight, scrollFor, drawTown, drawShop, drawCustomer, CUSTOMERS } from '../js/art/scenes.js';
+import { bulbAt, treeHeight, scrollFor, floorBand, drawTown, drawShop, drawCustomer, CUSTOMERS } from '../js/art/scenes.js';
+import { FLOORS } from '../js/floors.js';
 
 const TOTAL = 40;
 const TOUCH = 44;
@@ -37,6 +38,18 @@ test('scrollFor는 고른 전구를 화면 안에 두고 끝을 넘지 않는다
       const y = bulbAt(n, w).y - s;
       assert.ok(y >= 0 && y <= h, `${w}x${h} ${n}번 화면 y=${y}`);
       assert.ok(s <= treeHeight(w, TOTAL) - h + 1e-6);
+    }
+  }
+});
+
+test('floorBand: 아홉 층이 빈틈없이 이어지고 제 층의 전구를 품는다', () => {
+  for (const w of WIDTHS) {
+    assert.equal(floorBand(1, w).bottom, treeHeight(w, TOTAL));
+    assert.equal(floorBand(9, w).top, 0);
+    for (const f of FLOORS) {
+      const { top, bottom } = floorBand(f.id, w);
+      if (f.id > 1) assert.equal(bottom, floorBand(f.id - 1, w).top);
+      for (let n = f.from; n <= f.to; n++) { const { y } = bulbAt(n, w); assert.ok(y > top && y < bottom, `폭 ${w} ${n}번`); }
     }
   }
 });
@@ -89,9 +102,9 @@ test('마을: 같은 화면을 다시 그릴 때 새 캔버스를 만들지 않�
   assert.equal(made.canvases, before);
 });
 
-test('가게: 네 단계와 벗어난 값을 모두 그린다', () => {
+test('가게: 아홉 층과 벗어난 값을 모두 그린다', () => {
   const { made, ctx } = fakeCanvas();
-  for (const [w, h] of [[320, 568], [844, 390], [1440, 900]]) for (const tier of [undefined, -1, 0, 1, 2, 3, 9]) drawShop(ctx, w, h, 2, { tier });
+  for (const [w, h] of [[320, 568], [844, 390], [1440, 900]]) for (const floor of [undefined, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12]) for (const t of [0, 2, 7.3]) drawShop(ctx, w, h, t, { floor });
   balanced(made);
 });
 

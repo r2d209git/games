@@ -2,13 +2,13 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#16243f}canvas{display:block;width:100vw;height:100vh;touch-action:none}
 form{position:fixed;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:10px;background:#1b120fd9;color:#f3f0e6;font:14px system-ui}form.off{display:none}</style>
 <canvas id="c"></canvas>
-<form id="f"><label>화면 <select name="view"><option value="town">마을<option value="shop">가게<option value="customers">손님</select></label>
-<label>켜진 전구 <input name="lit" type="range" min="0" max="40" value="12"></label><label>가게 단계 <input name="tier" type="number" min="0" max="3" value="0" style="width:3em"></label></form>
+<form id="f"><label>화면 <select name="view"><option value="town">마을<option value="shop">가게<option value="floors">아홉 층<option value="customers">손님</select></label>
+<label>켜진 전구 <input name="lit" type="range" min="0" max="40" value="12"></label><label>층 <input name="floor" type="number" min="1" max="9" value="1" style="width:3em"></label></form>
 <script type="module">
-// 주소로도 고른다: ?view=town&lit=12&scroll=0&t=1.2&ui=0   (t를 주면 그 순간에 멈춘다)
+// 주소로도 고른다: ?view=town&lit=12&scroll=0&t=1.2&ui=0, view=shop&floor=3&board=1, view=floors   (t를 주면 그 순간에 멈춘다)
 import { drawTown, drawShop, drawCustomer, CUSTOMERS, treeHeight, scrollFor } from '../js/art/scenes.js';
 const q = new URLSearchParams(location.search), f = document.getElementById('f'), c = document.getElementById('c'), ctx = c.getContext('2d');
-for (const k of ['view', 'lit', 'tier']) if (q.has(k)) f.elements[k].value = q.get(k);
+for (const k of ['view', 'lit', 'floor']) if (q.has(k)) f.elements[k].value = q.get(k);
 if (q.get('ui') === '0') f.className = 'off';
 let scroll = q.has('scroll') ? Number(q.get('scroll')) : null;
 const size = () => { const d = devicePixelRatio; c.width = innerWidth * d; c.height = innerHeight * d; };
@@ -21,17 +21,31 @@ function customers(w, h, t) {
   const wide = w > h, cols = wide ? 8 : 3, rows = wide ? 3 : 8, s = Math.min(w / cols, h / rows);
   CUSTOMERS.forEach((id, i) => ['wait', 'happy', 'sad'].forEach((mood, j) => { const [a, b] = wide ? [i, j] : [j, i]; drawCustomer(ctx, id, (a + 0.5) * w / cols, (b + 0.5) * h / rows, s * 0.92, { mood, t }); }));
 }
+// 판·머리판·도구가 덮는 자리를 어림해 본다
+function mockBoard(w, h) {
+  const wide = w > h, low = wide && h <= 560, rows = Number(q.get('board')) || 7, room = low ? h - 20 : h - 180, cell = Math.min((low ? w - 300 : w - 14) / 7, room / rows), x = (w - cell * 7) / 2, y = low ? 10 : 90 + (room - cell * rows) / 2;
+  ctx.fillStyle = '#4a2c2ae8'; for (let i = 0; i < 7 * rows; i++) ctx.fillRect(x + (i % 7) * cell + 1, y + Math.floor(i / 7) * cell + 1, cell - 2, cell - 2);
+  ctx.fillStyle = '#5c3a28'; if (low) ctx.fillRect(8, 8, 124, h - 16); else { ctx.fillRect(10, 8, w - 20, 72); for (let i = 0; i < 3; i++) ctx.fillRect(w / 2 - 100 + i * 69, h - 68, 62, 60); }
+}
+// 아홉 층을 한 화면에 나란히: 390x844로 그려 줄인다
+const mini = document.createElement('canvas'); mini.width = 390; mini.height = 844;
+function floors(w, h, t) {
+  const cols = w > h ? 9 : 3, k = Math.min(w / cols / 390, h / (9 / cols) / 844), g = mini.getContext('2d');
+  ctx.fillStyle = '#f3f0e6'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9; i++) { drawShop(g, 390, 844, t, { floor: i + 1 }); ctx.drawImage(mini, (i % cols) * w / cols + 2, Math.floor(i / cols) * 844 * k + 2, 390 * k - 4, 844 * k - 4); }
+}
 function frame(ms) {
   const w = innerWidth, h = innerHeight, t = q.has('t') ? Number(q.get('t')) : ms / 1000, lit = Number(f.elements.lit.value), view = f.elements.view.value;
   if (scroll === null) scroll = scrollFor(lit + 1, w, h);
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   if (view === 'town') drawTown(ctx, w, h, t, { lit, total: 40, current: lit < 40 ? lit + 1 : null, scroll });
-  else if (view === 'shop') { drawShop(ctx, w, h, t, { tier: Number(f.elements.tier.value) }); if (q.has('board')) { const s = Math.min(w * 0.94, h * 0.6); ctx.fillStyle = 'rgba(243,240,230,.12)'; ctx.fillRect((w - s) / 2, (h - s) / 2, s, s); } }
+  else if (view === 'shop') { drawShop(ctx, w, h, t, { floor: Number(f.elements.floor.value) }); if (q.has('board')) mockBoard(w, h); }
+  else if (view === 'floors') floors(w, h, t);
   else customers(w, h, t);
   window.ready = true;
   requestAnimationFrame(frame);
 }
 window.bench = (n = 120) => { const w = innerWidth, h = innerHeight, run = (draw) => { draw(0); ctx.getImageData(0, 0, 1, 1); const a = performance.now(); for (let i = 1; i <= n; i++) draw(i / 60); ctx.getImageData(0, 0, 1, 1); return +((performance.now() - a) / n).toFixed(2); };
-  return { town: run((t) => drawTown(ctx, w, h, t, { lit: 20, total: 40, current: 21, scroll: treeHeight(w) - h })), shop: run((t) => drawShop(ctx, w, h, t, { tier: 3 })), customer: run((t) => drawCustomer(ctx, 'hedgehog', 100, 100, 120, { t })) }; };
+  return { town: run((t) => drawTown(ctx, w, h, t, { lit: 20, total: 40, current: 21, scroll: treeHeight(w) - h })), shop: run((t) => drawShop(ctx, w, h, t, { floor: 1 })), ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9].map((floor) => [`shop${floor}`, run((t) => drawShop(ctx, w, h, t, { floor }))])), customer: run((t) => drawCustomer(ctx, 'hedgehog', 100, 100, 120, { t })) }; };
 requestAnimationFrame(frame);
 </script></html>
