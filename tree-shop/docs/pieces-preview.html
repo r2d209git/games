@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장식 미리보기</title>
+<style>
+  body { margin: 0; padding: 16px; background: #16243f; color: #f3f0e6; font: 15px/1.5 "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 8px; } h2 { font-size: 15px; margin: 18px 0 6px; color: #ffc25c; }
+  canvas { display: block; max-width: none; } .wide { overflow-x: auto; }
+  body.gray canvas { filter: grayscale(1); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  button { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #8a5a3b; color: #f3f0e6; font: inherit; }
+  button:focus-visible { outline: 3px solid #ffc25c; }
+  #icons { display: flex; flex-wrap: wrap; gap: 6px; } figure { margin: 0; text-align: center; font-size: 11px; }
+</style>
+</head>
+<body>
+<h1>장식 미리보기</h1>
+<div class="bar"><button id="gray">흑백</button><button id="shape">윤곽만</button><button id="bench">속도 재기</button></div>
+<p id="result" role="status"></p>
+<h2>효과</h2>
+<div class="bar" id="fx"></div>
+<canvas id="stage"></canvas>
+<div id="sheets"></div>
+<h2>그림 단추</h2><div id="icons"></div>
+<script type="module">
+import { createAtlas, iconOf } from '../js/art/pieces.js';
+import { createEffects } from '../js/art/effects.js';
+import { KINDS, SPECIALS } from '../js/engine.js';
+const dpr = Math.min(2, devicePixelRatio || 1), $ = (id) => document.getElementById(id);
+const fit = (c, w, h) => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = `${w}px`; c.style.height = `${h}px`; return c.getContext('2d'); };
+
+// 줄: 그냥, 특수 넷, 묶임, 서리 1·2, 빛 / 마지막 줄: 스노볼, 상자 1·2, 빈칸, 빈 서리
+const ROWS = [{}, ...SPECIALS.slice(0, 4).map((sp) => ({ sp })), { tied: true }, { frost: 1 }, { frost: 2 }, { glow: 1 }];
+function cell(atlas, ctx, x, y, piece, { frost = 0, box = 0, glow = 0 } = {}) {
+  atlas.drawCell(ctx, { on: true, frost: 0, box: 0 }, x, y);
+  if (piece) atlas.draw(ctx, piece, x, y, { glow });
+  if (frost || box) atlas.drawCell(ctx, { on: false, frost, box }, x, y);
+}
+for (const css of [44, 64, 96]) {
+  const h = document.createElement('h2'), box = document.createElement('div'), c = document.createElement('canvas');
+  h.textContent = `${css}px`; box.className = 'wide'; box.append(c); $('sheets').append(h, box);
+  c.id = `s${css}`;
+  const ctx = fit(c, css * 6, css * (ROWS.length + 1)), s = Math.round(css * dpr), atlas = createAtlas(s);
+  ROWS.forEach((r, y) => KINDS.forEach((_, kind) => cell(atlas, ctx, (kind + 0.5) * s, (y + 0.5) * s, { kind, sp: r.sp, tied: r.tied }, r)));
+  const y = (ROWS.length + 0.5) * s;
+  cell(atlas, ctx, s * 0.5, y, { kind: -1, sp: 'globe' }); cell(atlas, ctx, s * 1.5, y, null, { box: 1 }); cell(atlas, ctx, s * 2.5, y, null, { box: 2 });
+  cell(atlas, ctx, s * 3.5, y, null); cell(atlas, ctx, s * 4.5, y, null, { frost: 1 }); cell(atlas, ctx, s * 5.5, y, { kind: -1, sp: 'globe', tied: true });
+}
+for (const what of [...KINDS, ...SPECIALS, 'frost', 'box', 'tongs', 'hands', 'shake', 'star', 'warmth']) {
+  const f = document.createElement('figure'), c = iconOf(what, 56 * dpr);
+  c.style.width = c.style.height = '56px'; f.append(c, what); $('icons').append(f);
+}
+
+// ---- 효과 무대
+const W = 8, H = 8, css = Math.floor(Math.min(44, (innerWidth - 32) / W)), S = Math.round(css * dpr);
+const stage = fit($('stage'), css * W, css * H), atlas = createAtlas(S), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx = createEffects({ reducedMotion: still });
+const at = (x, y) => ({ x: (x + 0.5) * S, y: (y + 0.5) * S });
+const all = Array.from({ length: 64 }, (_, i) => at(i % W, Math.floor(i / W)));
+const kindAt = (i) => (i * 5 + Math.floor(i / W) * 2) % 6;
+function board(ctx) { ctx.clearRect(0, 0, S * W, S * H); all.forEach((p, i) => cell(atlas, ctx, p.x, p.y, { kind: kindAt(i), sp: i % 9 === 0 ? SPECIALS[i / 9 % 4] : null, tied: i % 17 === 3 }, { frost: i % 11 === 5 ? 2 : 0 })); }
+const mid = at(3, 4), row = all.filter((p) => p.y === mid.y), col = all.filter((p) => p.x === mid.x);
+const PLAY = {
+  '맞추기': () => { [2, 3, 4].forEach((x, k) => { const p = at(x, 4); fx.pop(p.x, p.y, k, S); }); fx.text('+60', mid.x, mid.y, S * 0.4); },
+  '서리': () => fx.ice(mid.x, mid.y, S), '상자': () => fx.paper(mid.x, mid.y, S), '리본': () => fx.ribbon(mid.x, mid.y, S),
+  '가로 줄': () => fx.beam('rowlights', mid, row, S), '세로 줄': () => fx.beam('collights', mid, col, S), '십자 줄': () => fx.beam('cross', mid, [...row, ...col], S),
+  '선물': () => fx.beam('gift', mid, [at(2, 3), at(4, 5)], S), '눈덩이': () => fx.beam('snowball', mid, col.slice(4), S, [0, 1]),
+  '큰 눈덩이': () => fx.beam('roll', at(0, 4), all.filter((p) => Math.abs(p.y - mid.y) < S * 1.5), S, [1, 0]),
+  '스노볼': () => fx.beam('globe', mid, all.filter((_, i) => kindAt(i) === 2), S), '전부': () => fx.beam('all', mid, all, S),
+  '글씨': () => fx.text('12번 이어짐  +2400', at(7, 0).x, at(7, 0).y, S * 0.5), '색종이': () => fx.confetti(S * W, S * H),
+};
+for (const [name, go] of Object.entries(PLAY)) { const b = document.createElement('button'); b.textContent = name; b.onclick = go; $('fx').append(b); }
+let last = 0;
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!window.frozen) { board(stage); fx.update(dt); fx.draw(stage); } requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+$('gray').onclick = () => document.body.classList.toggle('gray');
+$('shape').onclick = () => { // 장식만 검게 칠해 윤곽을 본다
+  const c = $('s44'), ctx = c.getContext('2d'), s = Math.round(44 * dpr), a = createAtlas(s);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ROWS.slice(0, 6).forEach((r, y) => KINDS.forEach((_, kind) => a.draw(ctx, { kind, sp: r.sp, tied: r.tied }, (kind + 0.5) * s, (y + 0.5) * s)));
+  ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#f3f0e6'; ctx.fillRect(0, 0, c.width, c.height); ctx.globalCompositeOperation = 'source-over';
+};
+/** js: 그리기 명령을 내는 시간. full: 매 프레임 한 점을 읽어 실제로 칠이 끝난 시간까지(소프트웨어 그리기라 GPU보다 느리다) */
+window.measure = (n = 60) => {
+  const t0 = performance.now(); createAtlas(S); const atlasMs = performance.now() - t0;
+  const run = (work) => {
+    let js = 0; const t = performance.now();
+    for (let i = 0; i < n; i++) { const a = performance.now(); work(); js += performance.now() - a; stage.getImageData(0, 0, 1, 1); }
+    return { js: +(js / n).toFixed(2), full: +((performance.now() - t) / n).toFixed(2) };
+  };
+  board(stage);
+  const cells = run(() => board(stage));
+  fx.clear(); for (let i = 0; i < 6; i++) fx.confetti(S * W, S * H); fx.update(0.6);
+  const bits = fx.count, onlyBits = run(() => { stage.clearRect(0, 0, S * W, S * H); fx.draw(stage); }), both = run(() => { board(stage); fx.draw(stage); });
+  fx.clear();
+  return { cellPx: S, atlasMs: +atlasMs.toFixed(1), cells, bits, onlyBits, both };
+};
+$('bench').onclick = () => { const r = window.measure(); $('result').textContent = `칸 ${r.cellPx}px · 도장첩 ${r.atlasMs}ms · 64칸 명령 ${r.cells.js}ms, 칠까지 ${r.cells.full}ms · 조각 ${r.bits}개 더하면 ${r.both.js}ms, ${r.both.full}ms`; };
+window.play = PLAY; window.stageFx = { fx, board: () => board(stage), stage }; window.ready = true;
+</script>
+</body>
+</html>
