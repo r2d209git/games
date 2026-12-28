@@ -78,7 +78,7 @@ export function townScreen({ save, lit, fresh, onPlay, onSettings }) {
     tree.style.height = `${treeHeight(w, total)}px`;
     tree.replaceChildren(...LEVELS.map(({ id }) => {
       const p = bulbAt(id, w), open = id <= lit + 1, got = save.stars[id] ?? 0;
-      const b = el('button', { class: `bulb${open ? '' : ' shut'}`, disabled: !open, 'aria-label': `${id}번째 주문${got ? `, 별 ${got}개` : open ? '' : ', 아직 잠김'}`, onclick: () => onPlay(id) }, el('b', {}, `${id}`));
+      const b = el('button', { class: `bulb${open ? '' : ' shut'}`, disabled: !open, 'aria-label': `${id}번째 주문${got ? `, 별 ${got}개` : open ? '' : ', 아직 잠김'}`, onclick: () => onPlay(id) }); // 숫자는 그림(paintBulb)이 전구 안에 쓴다. 여기서 또 쓰면 겹쳐 보인다
       b.style.left = `${p.x}px`; b.style.top = `${p.y}px`;
       if (got) b.append(el('i', {}, '★'.repeat(got)));
       return b;

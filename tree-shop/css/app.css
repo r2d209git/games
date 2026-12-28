@@ -29,7 +29,6 @@ ul { list-style: none; padding: 0; }
 .town-scroll::-webkit-scrollbar { display: none; }
 .town-tree { position: relative; }
 .bulb { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%; font-size: 14px; line-height: 1; color: #2b1a10; }
-.bulb b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; }
 .bulb i { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); font: 700 10px/1 var(--round); color: var(--lamp); text-shadow: 0 1px 2px #000a; white-space: nowrap; }
 .bulb.shut { color: #f3f0e688; cursor: default; }
 .bulb:not(.shut):active { transform: scale(1.15); }
