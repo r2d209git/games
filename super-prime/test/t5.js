@@ -1,0 +1,6 @@
+const boot=require('./harness'),C=require('/root/game/core.js');(async()=>{const a=await boot({w:390,h:530});a.$('start').click();a.run(.1);
+const want={run:0,combo1:0,combo2:0,combo3:0,tell:0,dodge:0,perfect:0,wave:0,orb:0,brute:0,hurt:0,cut:0};const r=C.rng(3);const S=a.g.S;let i=0;
+for(;i<30*200&&Object.values(want).some(v=>!v);i++){C.bot(a.g.B,.6,r);a.run(1/30);const c=a.g.scene,B=a.g.B,h=B.h;const T=(k,ok)=>{if(!want[k]&&ok){want[k]=i;a.shot('/root/g/v_'+k+'.png')}};
+T('run',h.act==='run'&&h.t>.5);T('combo1',h.act==='atk'&&h.combo===0&&h.t>h.wind&&h.t<h.wind+.05);T('combo2',h.act==='atk'&&h.combo===1&&h.t>h.wind&&h.t<h.wind+.05);T('combo3',h.act==='atk'&&h.combo===2&&h.t>h.wind+.02&&h.t<h.wind+.08);T('tell',B.mobs.some(m=>m.st==='tell'&&m.t>m.dur*.6&&m.kind==='hit'));T('dodge',h.act==='dodge'&&h.t>.15);T('perfect',c.flash>.5);T('wave',c.fx.some(f=>f.k==='wave'&&f.t>.18));T('orb',B.orbs.some(o=>o.t>.3));T('brute',B.mobs.some(m=>m.k==='brute'&&m.st==='tell'&&m.t>.5));T('hurt',h.act==='hurt'&&h.t<.1);T('cut',c.fx.some(f=>f.k==='cut'&&f.t>.5));
+if(i===700){S.lv=4;S.depth=3;}if(i===1700){S.depth=10;B.mobs.length=0;}}
+console.log(JSON.stringify(want),S.lv,S.depth,S.kills);a.html('/root/g/ctl.html','file:///root/g/v_combo3.png');process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

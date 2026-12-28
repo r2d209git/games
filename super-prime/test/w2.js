@@ -1,0 +1,9 @@
+const boot=require('./ht'),R=require('/root/tac/rules.js');process.on('unhandledRejection',e=>{console.log('오류',e.stack.split('\n').slice(0,5).join(' | '));process.exit(1)});
+const [,,w,h,pre='u',only]=process.argv;
+(async()=>{const a=await boot({seed:5,w:+w||780,h:+h||360}),g=a.g;const P=n=>a.page(pre+n);
+const skip=async()=>{for(let i=0;i<60&&g.mode==='story';i++){g.A.skip();await a.run(.3)}};
+const S=()=>g.S;Object.assign(S(),{step:2,lv:5,sp:2,cores:34,kills:12,prime:0});S().br.smash=1;S().flags.maru=1;S().flags.forge=1;S().items.bandage=3;S().items.ampoule=1;S().mats.silk=5;S().mats.iron=4;for(const q of['dad','iron','box','tower','proof'])S().quests[q]='on';S().flags.box=1;
+a.click('[data-a=start]');await a.run(1.2);P('town');for(const k of['forge','shop','board','fire','exit']){a.click(`[data-k=${k}]`);P(k);if(k==='fire')for(const t of['gear','ally']){a.click(`[data-a=tab][data-k=${t}]`);P(t)}g.A.close()}g.A.menu();P('menu');g.A.close();
+g.battle('platform');await a.until(()=>g.mode==='field'&&!g.busy);await a.run(.4);P('plat');const b=g.b,H=b.unit('hajin');
+const c=[...b.reach(H).values()].filter(r=>r.d).sort((p,q)=>Math.min(...b.foes.map(f=>R.md(p,f)))-Math.min(...b.foes.map(f=>R.md(q,f))))[0];a.cell(c.x,c.y);await a.until(()=>!g.busy);const k=b.aims(H,'combo').length?'combo':'wave';a.click(`[data-a=skill][data-k=${k}]`);if(b.aims(H,k).length>1){const p=b.aims(H,k)[0];a.cell(p.x,p.y)}P('aim');g.A.use();await a.run(.35);P('hit');await a.until(()=>!g.busy);g.A.end();await a.run(1.5);P('foe');await a.until(()=>!g.busy);P('turn2');
+S().step=5;S().flags.seen_s8=1;g.boss();await a.run(1.2);P('boss0');await a.until(()=>!g.busy);await a.run(.3);P('boss1');a.click('[data-k=smash]');a.click('[data-k=flare]');P('boss2');g.A.act();await a.run(.55);P('boss3');await a.run(.5);P('boss4');await a.run(1);P('boss5');await a.until(()=>!g.busy);process.exit(0)})()

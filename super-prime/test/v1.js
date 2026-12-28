@@ -1,0 +1,7 @@
+// 대사가 끊기거나 겹치는지: 가짜 소리 장치로 1장을 돌리며 말소리의 시작과 멈춤을 기록해요
+const cp=require('child_process'),fs=require('fs'),G='/root/tac/audio/';const DUR={};for(const f of fs.readdirSync(G))DUR[f.slice(0,-4)]=0;
+cp.execSync(`cd ${G}; for f in va_*.mp3 v_*.mp3; do echo $f $(ffprobe -v error -show_entries format=duration -of csv=p=0 $f); done`).toString().trim().split('\n').forEach(l=>{const[a,b]=l.split(' ');DUR[a.slice(0,-4)]=+b});
+const log=[];module.exports=(W,now)=>{const P=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}}),N=()=>({connect(){},gain:P(),frequency:P(),Q:P(),pan:P(),threshold:P(),ratio:P(),attack:P(),release:P()});
+W.AudioContext=class{constructor(){this.state='running';this.destination={}}get currentTime(){return now()/1000}createGain(){return N()}createDynamicsCompressor(){return N()}createBiquadFilter(){return N()}createStereoPanner(){return N()}resume(){return Promise.resolve()}suspend(){return Promise.resolve()}
+createBufferSource(){const ac=this,n=N();n.playbackRate=P();n.start=(t,o)=>{n.t=Math.max(t||0,ac.currentTime);n.d=n.buffer.duration-(o||0);if(n.buffer.n.startsWith('v'))log.push({n:n.buffer.n,t:n.t,end:n.t+n.d,d:n.d,o:n})};n.stop=t=>{const e=Math.max(t||0,ac.currentTime);const q=log.find(z=>z.o===n);if(q&&e<q.end-.02){q.end=e;q.cut=1}};return n}
+decodeAudioData(b,ok){ok({duration:DUR[b.n]||.5,n:b.n})}};W.fetch=u=>{const n=u.slice(6,-4);return Promise.resolve({ok:DUR[n]!=null,arrayBuffer:()=>Promise.resolve({n})})}};module.exports.log=log;

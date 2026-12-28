@@ -1,0 +1,4 @@
+// 보스전: 동료별 승률. node tq2.js
+const R=require('/root/tac/rules.js'),Q=require('/root/tac/duel.js');
+const S=(lv,k)=>({lv,br:{smash:2,dash:1,read:1,crystal:1},trust:2,with:{yeonu:3,mujin:2},flags:{maru:1,yeonu:1,mujin:1},duo:k,cores:0,gifts:[],items:{bandage:0},gear:{weapon:'bar',plus:3,body:'jacket',charm:'',maru:'bag',owned:[]}});
+for(const lv of[8,10,12])for(const mt of['maru','yeonu','mujin'])for(const sk of[0,.5,1])for(const au of[.5]){let w=0,T=0,n=300,L={};for(let i=0;i<n;i++){const d=new Q.Duel(S(lv,mt),{rnd:R.rng(i+3)});let g=0;while(!d.over&&g++<80)Q.bot(d,sk,au);if(d.over==='win'){w++;T+=d.round}for(const k in d.count)L[k]=(L[k]||0)+d.count[k]}console.log('레벨',lv,mt.padEnd(6),'판단력',sk,'승률',(w/n).toFixed(2),'턴',(T/Math.max(1,w)).toFixed(1),Object.entries(L).map(([k,v])=>k+(v/n).toFixed(1)).join(' '))}

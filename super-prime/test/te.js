@@ -1,0 +1,7 @@
+// 판별 승률, 턴, 돌발 발동 빈도: node te.js 판 이름 [판 수]
+const R=require('/root/tac/rules.js'),D=require('/root/tac/data.js');
+const S=(lv,o={})=>Object.assign({lv,br:{smash:0,dash:0,read:0,crystal:0},trust:1,cores:0,gifts:[],items:{bandage:0},gear:{weapon:'bar',plus:0,body:'jacket',charm:'',maru:'bag',owned:[]}},o);
+const SK=+(process.argv[4]||1);const g1={weapon:'bar',plus:1,body:'jacket',charm:'',maru:'bag',owned:[]},g2=Object.assign({},g1,{plus:2});
+const C={pro:[1],gate:[2,{gear:g1}],platform:[4,{gear:g2,br:{smash:1,dash:1,read:0,crystal:0}}],tunnel:[6,{gear:g2,br:{smash:1,dash:1,read:1,crystal:1}}]},N=+process.argv[3]||150;
+for(const k of(process.argv[2]||'pro,gate,platform,tunnel').split(',')){const[lv,o]=C[k];let w=0,T=0,H=0,X=0,late=0,L={},per=0,tt=0,none=0,why={},E=0;const t0=Date.now();for(let i=0;i<N;i++){const s=S(lv,JSON.parse(JSON.stringify(o||{}))),b=new R.Battle(k,s,{rnd:R.rng(i*7+1)});let g=0,ev=[];while(!b.over&&g++<30)ev=R.bot(b,SK);tt+=b.turn;let c=0;for(const q in b.count){L[q]=(L[q]||0)+b.count[q];c+=b.count[q]}per+=c;if(!c)none++;if(b.over==='win'){w++;T+=b.turn;H+=b.hurt;X+=b.exp;E+=b.kills}else if(g>=30)late++;else{const z=ev.find(e=>e.why)?'시간':'쓰러짐';why[z]=(why[z]||0)+1}}
+console.log(k,'승률',(w/N).toFixed(2),'턴',(T/w).toFixed(1),'피해',(H/w).toFixed(0),'처치',(E/w).toFixed(1),'경험',(X/w).toFixed(0),'안끝남',late,JSON.stringify(why),'| 돌발/판',(per/N).toFixed(2),'턴당',(per/tt).toFixed(2),'없던 판',(none/N).toFixed(2),Object.entries(L).map(([a,n])=>a+' '+(n/N).toFixed(2)).join(' '),(Date.now()-t0)+'ms')}

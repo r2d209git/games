@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>목소리 녹음 스튜디오</title>
+<meta name="claude:search" content="게임 등장인물의 대사를 한 마디씩 녹음하는 화면이에요. 인물을 고르고, 큰 버튼으로 녹음하고, 다듬은 소리를 들어 보고 저장해요. 대사 묶음을 새로 만들어 다시 쓸 수 있어요. 성우 녹음 부스, 보이스 레코더.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#2a1712;--ink:#fff4e8;--dim:#e0bda6;--hot:#ff6b2c;--deep:#170b08;--ok:#ffd166}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+header{position:relative;background:var(--hot);height:210px;overflow:hidden}
+header img{position:absolute;right:-6px;bottom:-92px;height:290px}
+header div{position:absolute;left:18px;bottom:16px;max-width:56%;color:#200c04}
+h1{font-size:32px;line-height:1.05;margin:0 0 8px;font-weight:900}header p{margin:0;font-weight:700}
+main{max-width:640px;margin:auto;padding:20px 16px 48px}
+#no{color:var(--dim)}#say{font-size:34px;line-height:1.2;font-weight:900;margin:4px 0 8px;word-break:keep-all}#how{margin:0 0 20px;word-break:keep-all}
+button,.file{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:10px;padding:10px 16px;background:#4a2a20;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45}:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+#rec,.file{display:block;width:100%;min-height:84px;font-size:21px;background:var(--hot);color:#200c04;text-align:center}
+.file{padding-top:25px}.file:focus-within{outline:3px solid var(--ok)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#rec.on{background:var(--ink)}
+#lv{height:10px;background:var(--deep);border-radius:5px;margin:12px 0;overflow:hidden}#lv i{display:block;height:100%;width:0;background:var(--ok)}
+audio{width:100%;margin:12px 0}.row{display:flex;gap:10px}.row button{flex:1}#keep{background:var(--ok);color:#200c04}
+#msg{min-height:26px;margin:12px 0;word-break:keep-all}
+#help{margin-bottom:12px;background:var(--deep);padding:14px 16px;border-radius:10px;word-break:keep-all}#help p{margin:0 0 10px}
+h2{font-size:20px;margin:28px 0 10px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}#list button{padding:0}#list .d{background:var(--ok);color:#200c04}#list [aria-current]{box-shadow:0 0 0 3px var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.pick button[aria-pressed=true]{background:var(--ink);color:#200c04}
+#ed{background:var(--deep);padding:16px;border-radius:10px;margin-bottom:18px}#ed label{display:block;font-weight:700;margin-bottom:12px}#ed input,#ed textarea{display:block;width:100%;font:16px/1.5 inherit;font-family:inherit;margin-top:6px;padding:10px;border:1px solid #7a5240;border-radius:8px;background:var(--bg);color:var(--ink)}
+.end{border-top:1px solid #5a372a;margin-top:28px;padding-top:16px}
+</style></head><body>
+<header><img src="hajin.webp" alt="쇠지렛대를 든 윤하진"><div><h1>목소리<br>녹음실</h1><p id="cnt">대사를 불러오는 중</p></div></header>
+<main>
+<div class="pick" id="sets"></div>
+<form id="ed" hidden><label>인물 이름<input id="edn" maxlength="30" autocomplete="off"></label><label>대사 (한 줄에 하나, 느낌은 | 뒤에)<textarea id="edl" rows="7" placeholder="거기 서! | 쫓아가면서 다급하게"></textarea></label><div class="row"><button type="button" id="edx">닫기</button><button>저장</button></div><p id="edm" role="status"></p></form>
+<div id="no"></div><div id="say"></div><p id="how"></p>
+<div id="help" hidden><p id="helpt"></p><button id="copy">이 화면 주소 복사</button></div>
+<button id="rec">누르고 말하기</button>
+<label class="file" id="fl" hidden>폰 녹음기로 녹음하기<input type="file" id="file" accept="audio/*" capture></label>
+<div id="lv"><i></i></div>
+<div id="play" hidden><audio id="au" controls></audio><div class="pick" id="cuts"></div><div class="pick" id="mode"><button data-m="1">스튜디오</button><button data-m="0">다듬기 전</button></div><div class="row"><button id="again">다시 하기</button><button id="keep">이걸로 저장</button></div></div>
+<p id="msg" role="status"></p>
+<div class="row"><button id="prev">이전</button><button id="next">건너뛰기</button></div>
+<h2>전체 대사</h2><div id="list"></div>
+<div class="end"><p>녹음한 만큼만 먼저 넣어도 돼요. 채팅에 <b>녹음했어</b>라고 보내 주세요.</p><button id="tell" hidden>녹음했다고 알리기</button><p id="tellm" role="status"></p></div>
+</main>
+<script>{
+const LINK=location.href;
+const $=i=>document.getElementById(i),done=new Set();
+let sets=[],cur=null,n=0,db=null,rec=null,raw=null,pcm=null,cuts=[],cut=-1,studio=true,out=null,busy=false,tm=0,ac=null,url='',job=0,editing=null;
+const L=()=>cur?cur.lines:[],id=l=>cur.id+'__'+l.k;
+const btn=(t,f,on)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(on!==undefined)b.setAttribute('aria-pressed',on);return b};
+function setsDraw(){$('sets').replaceChildren(...sets.map(s=>btn(s.name,()=>{if(!rec&&!busy)open_(s)},s===cur)),btn('대사 고치기',()=>edit(cur)),btn('새 인물',()=>edit(null)))}
+function open_(s,m=''){cur=s;setsDraw();try{localStorage.setItem('set',s.id)}catch{}
+ $('list').replaceChildren(...L().map((l,i)=>{const b=btn(i+1,()=>rec||busy||show(i));b.setAttribute('aria-label',`${i+1}번 ${l.t}`);return b}));
+ const i=L().findIndex(l=>!done.has(id(l)));show(i<0?0:i,m)}
+function show(i,m=''){if(!L().length)return;n=(i+L().length)%L().length;const l=L()[n];$('no').textContent=`${n+1}번째 대사${done.has(id(l))?' (저장됨)':''}`;$('say').textContent=l.t;$('how').textContent=l.h||'';clear();$('msg').textContent=m;draw()}
+function clear(){job++;raw=pcm=out=null;$('play').hidden=true;$('au').removeAttribute('src');$('rec').textContent='누르고 말하기'}
+function draw(){const c=L().filter(l=>done.has(id(l))).length;$('cnt').textContent=`${cur.name} ${c} / ${L().length} 녹음함`;[...$('list').children].forEach((b,i)=>{b.className=done.has(id(L()[i]))?'d':'';i===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')})}
+
+/* 다듬기: 잡음 줄이기, 음색, 압축, 짧은 방 울림, 크기 맞추기. 빠르기와 음높이는 그대로 둔다. */
+const SR=48000;
+function env(x){const w=480,e=new Float32Array(Math.ceil(x.length/w));for(let i=0;i<e.length;i++){let s=0,c=0;for(let j=i*w;j<Math.min(x.length,i*w+w);j++){s+=x[j]*x[j];c++}e[i]=Math.sqrt(s/c)}return e}
+function split(x){const e=env(x),so=[...e].sort((a,b)=>a-b),floor=so[so.length*.1|0]||0,top=so[so.length*.98|0]||0;const th=Math.max(floor*2.5,top*.06,.0015),r=[];let a=-1,q=0;
+ for(let i=0;i<e.length;i++){if(e[i]>th){if(a<0)a=i;q=0}else if(a>=0&&++q>45){r.push([a,i-q+1]);a=-1;q=0}}if(a>=0)r.push([a,e.length-q]);
+ return{floor,seg:r.filter(([a,b])=>b-a>=8).map(([a,b])=>[Math.max(0,a-6)*480,Math.min(x.length,(b+16)*480)])}}
+async function polish(x,floor){
+ const y=new Float32Array(x),g0=floor*2.2,at=1-Math.exp(-1/(SR*.003)),rl=1-Math.exp(-1/(SR*.09));let e=0,g=1;
+ for(let i=0;i<y.length;i++){const v=Math.abs(y[i]);e+=(v>e?at:rl)*(v-e);const t=e>=g0?1:Math.max(.12,(e/g0)**1.5);g+=(t>g?at:rl)*(t-g);y[i]*=g}
+ const oc=new OfflineAudioContext(1,y.length+SR*.25|0,SR),b=oc.createBuffer(1,y.length,SR);b.copyToChannel(y,0);const s=oc.createBufferSource();s.buffer=b;
+ const f=(type,fr,ga,q)=>{const k=oc.createBiquadFilter();k.type=type;k.frequency.value=fr;if(ga)k.gain.value=ga;if(q)k.Q.value=q;return k};
+ const pre=oc.createGain();let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));pre.gain.value=pk?.7/pk:1;
+ const c=oc.createDynamicsCompressor();c.threshold.value=-20;c.ratio.value=3.2;c.knee.value=10;c.attack.value=.004;c.release.value=.12;
+ const chain=[s,pre,f('highpass',85,0,.7),f('peaking',260,-2.5,1),f('peaking',3400,2.5,.9),f('peaking',7200,-1.5,2.5),f('highshelf',10500,2),c];chain.reduce((a,b)=>(a.connect(b),b));c.connect(oc.destination);
+ const ir=oc.createBuffer(1,SR*.16|0,SR),d=ir.getChannelData(0);let z=7;for(let i=0;i<d.length;i++){z=(z*16807)%2147483647;d[i]=(z/1073741823.5-1)*Math.exp(-i/(SR*.028))*(i<SR*.004?0:1)}
+ const cv=oc.createConvolver();cv.buffer=ir;const w=oc.createGain();w.gain.value=.055;c.connect(cv);cv.connect(w);w.connect(oc.destination);s.start();
+ const r=(await oc.startRendering()).getChannelData(0),en=env(r),hi=[...en].sort((a,b)=>b-a).slice(0,Math.max(4,en.length*.35|0)),rms=Math.sqrt(hi.reduce((a,v)=>a+v*v,0)/hi.length);
+ const k=rms?.17/rms:1;for(let i=0;i<r.length;i++){let v=r[i]*k,m=Math.abs(v);if(m>.6)v=Math.sign(v)*(.6+.29*Math.tanh((m-.6)/.29));r[i]=v}
+ return fade(r)}
+function fade(r){const a=SR*.004|0,b=Math.min(r.length,SR*.05|0);for(let i=0;i<a&&i<r.length;i++)r[i]*=i/a;for(let i=0;i<b;i++)r[r.length-1-i]*=i/b;return r}
+function wav(x){const b=new ArrayBuffer(44+x.length*2),v=new DataView(b),t=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));t(0,'RIFF');v.setUint32(4,36+x.length*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
+async function render(){const j=++job;out=null;$('keep').disabled=true;$('msg').textContent='소리를 다듬고 있어요.';
+ const g=cut<0?[cuts[0][0],cuts.at(-1)[1]]:cuts[cut],x=pcm.x.slice(g[0],g[1]);
+ try{const r=await polish(x,pcm.floor);if(j!==job)return;out=wav(r);const b=studio?out:wav(fade(x));if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('au').src=url;$('msg').textContent=studio?'스튜디오에서 녹음한 것처럼 다듬었어요. 들어 보고 저장해 주세요.':'다듬기 전 소리예요. 저장은 다듬은 소리로 돼요.';$('keep').disabled=false}
+ catch(e){if(j===job)$('msg').textContent='소리를 다듬지 못했어요. 다시 녹음해 주세요.'}
+ [...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===studio));
+ $('cuts').hidden=cuts.length<2;$('cuts').replaceChildren(...[-1,...cuts.keys()].map(i=>btn(i<0?'전체':`${i+1}번째`,()=>{if(busy)return;cut=i;render()},i===cut)))}
+async function got(b){const j=++job;$('msg').textContent='소리를 읽고 있어요.';
+ try{const a=await new OfflineAudioContext(1,1,SR).decodeAudioData(await b.arrayBuffer());if(j!==job)return;if(a.duration>30){$('msg').textContent='30초 안쪽으로 녹음해 주세요.';return}
+  const x=new Float32Array(a.length);for(let c=0;c<a.numberOfChannels;c++){const d=a.getChannelData(c);for(let i=0;i<x.length;i++)x[i]+=d[i]/a.numberOfChannels}
+  const s=split(x);if(!s.seg.length){$('msg').textContent='목소리가 거의 안 들려요. 조금 더 가까이에서 말해 주세요.';return}
+  raw=b;pcm={x,floor:s.floor};cuts=s.seg;cut=-1;studio=true;$('play').hidden=false;render()}
+ catch(e){$('msg').textContent='이 녹음은 읽을 수 없어요. 다시 녹음해 주세요.'}}
+[...$('mode').children].forEach(b=>b.onclick=()=>{if(busy||!pcm)return;studio=b.dataset.m==='1';render()});
+
+function noMic(t){$('rec').hidden=true;$('lv').hidden=true;$('fl').hidden=false;$('help').hidden=false;$('helpt').textContent=t}
+async function start(){
+ if(!cur)return;if(!navigator.mediaDevices||!window.MediaRecorder)return noMic('이 화면에서는 마이크를 바로 쓸 수 없어요. 주소를 복사해서 크롬에서 열면 버튼 하나로 녹음할 수 있어요.');
+ $('rec').disabled=true;$('msg').textContent='마이크를 켜고 있어요.';
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:false,channelCount:1}})}
+ catch(e){$('rec').disabled=false;$('msg').textContent='';return noMic(e.name==='NotFoundError'?'마이크를 찾지 못했어요.':'이 화면에서 마이크가 막혀 있어요. 클로드 앱 안이라면 주소를 복사해서 크롬에 붙여 넣어 열어 주세요. 방금 허용을 눌렀다면 화면이 다시 열린 뒤 한 번 더 눌러 주세요.')}
+ $('rec').disabled=false;clear();const ch=[],t=['audio/webm;codecs=opus','audio/mp4',''].find(x=>!x||MediaRecorder.isTypeSupported(x));
+ rec=new MediaRecorder(st,{...(t&&{mimeType:t}),audioBitsPerSecond:128000});let live=true;
+ rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ rec.onstop=()=>{live=false;clearTimeout(tm);st.getTracks().forEach(x=>x.stop());ac?.close().catch(()=>{});ac=null;$('lv').firstChild.style.width=0;$('rec').classList.remove('on');$('rec').textContent='다시 녹음하기';const ty=rec.mimeType;rec=null;ch.length?got(new Blob(ch,{type:ty})):$('msg').textContent='소리가 담기지 않았어요. 다시 눌러 주세요.'};
+ rec.start();$('rec').classList.add('on');$('rec').textContent='녹음 중, 끝나면 누르기';$('msg').textContent='한 뼘쯤 떨어져 말해 주세요. 잠깐씩 쉬며 여러 번 말하면 그중에서 고를 수 있어요. 12초까지 담겨요.';tm=setTimeout(()=>rec?.stop(),12000);
+ try{ac=new AudioContext();const an=ac.createAnalyser(),d=new Uint8Array(1024);an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);(function f(){if(!live)return;an.getByteTimeDomainData(d);let p=0;for(const v of d)p=Math.max(p,Math.abs(v-128));$('lv').firstChild.style.width=Math.min(100,p/1.28)+'%';requestAnimationFrame(f)})()}catch{}
+}
+$('rec').onclick=()=>rec?rec.stop():busy||start();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;if(f.size>6e6)return $('msg').textContent='파일이 너무 커요. 12초 안쪽으로 다시 녹음해 주세요.';got(f)};
+$('again').onclick=()=>{if(busy)return;$('rec').hidden?$('file').click():start()};
+$('prev').onclick=()=>rec||busy||show(n-1);$('next').onclick=()=>rec||busy||show(n+1);
+async function put(k,b){const u=new Uint8Array(await b.arrayBuffer()),S=120000,N=Math.ceil(u.length/S);for(let i=0;i<N;i++){let s='';const c=u.subarray(i*S,i*S+S);for(let j=0;j<c.length;j+=8192)s+=String.fromCharCode(...c.subarray(j,j+8192));await db.doc(`parts/${k}_${i}`).set({b:btoa(s)})}return{type:b.type||'',size:u.length,parts:N}}
+$('keep').onclick=async()=>{
+ if(!out||busy)return;if(!db)return $('msg').textContent='저장할 곳에 아직 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.';
+ busy=true;$('keep').disabled=true;$('msg').textContent='저장하고 있어요.';let ok=false;
+ try{const l=L()[n],k=id(l),at=Date.now(),studio_=await put(`${k}_${at}_s`,out),raw_=await put(`${k}_${at}_r`,raw);
+  await db.doc('takes/'+k).set({set:cur.id,key:l.k,line:l.t,at,studio:studio_,raw:raw_});done.add(k);ok=true}catch(e){$('msg').textContent='저장하지 못했어요. 녹음은 남아 있으니 한 번 더 눌러 주세요.'}
+ busy=false;$('keep').disabled=false;
+ if(ok){const T=L();let j=1;while(j<T.length&&done.has(id(T[(n+j)%T.length])))j++;j>=T.length?show(n,`${cur.name}의 대사를 모두 녹음했어요. 고마워요!`):show(n+j,'저장했어요. 다음 대사예요.')}};
+function edit(s){if(rec||busy||!db)return;editing=s;$('edn').value=s?s.name:'';$('edl').value=s?s.lines.map(l=>l.t+(l.h?' | '+l.h:'')).join('\n'):'';$('edm').textContent='';$('ed').hidden=false;$('edn').focus()}
+$('edx').onclick=()=>$('ed').hidden=true;
+$('ed').onsubmit=async e=>{e.preventDefault();if(busy)return;const name=$('edn').value.trim(),old=editing?[...editing.lines]:[],t0=Date.now().toString(36);
+ const lines=$('edl').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,200).map((x,i)=>{const p=x.indexOf('|'),t=(p<0?x:x.slice(0,p)).trim(),h=p<0?'':x.slice(p+1).trim(),o=old.findIndex(l=>l.t===t);return{k:o>=0?old.splice(o,1)[0].k:`l${t0}_${i}`,t,h}}).filter(l=>l.t);
+ if(!name||!lines.length)return $('edm').textContent='이름과 대사를 한 줄 이상 적어 주세요.';
+ busy=true;const sid=editing?editing.id:'s'+t0,d={name,lines,order:editing?editing.order||0:sets.length+1};
+ try{await db.doc('sets/'+sid).set(d);const s={...d,id:sid},i=sets.findIndex(x=>x.id===sid);i<0?sets.push(s):sets[i]=s;$('ed').hidden=true;busy=false;open_(s,'대사를 저장했어요.')}catch{$('edm').textContent='저장하지 못했어요. 다시 눌러 주세요.'}busy=false};
+$('copy').onclick=()=>navigator.clipboard.writeText(LINK).then(()=>$('copy').textContent='복사했어요').catch(()=>{$('helpt').textContent=LINK});
+(async()=>{try{db=await window.claude?.use?.('db');if(!db)return $('msg').textContent='저장 기능이 연결되지 않았어요. 화면을 다시 열어 주세요.';
+ const[a,b]=await Promise.all([db.collection('sets').get(),db.collection('takes').get()]);b.docs.forEach(d=>done.add(d.id));sets=a.docs.map(d=>({...d.data(),id:d.id})).sort((x,y)=>(x.order||0)-(y.order||0));setsDraw();
+ let w='';try{w=localStorage.getItem('set')}catch{}if(sets.length)open_(sets.find(s=>s.id===w)||sets[0]);else{$('cnt').textContent='대사가 아직 없어요';$('msg').textContent='새 인물을 눌러 대사를 적어 주세요.'}}catch(e){$('msg').textContent='대사를 불러오지 못했어요. 화면을 다시 열어 주세요.'}})();
+window.claude?.use?.('room').then(async r=>{const c=await r?.canSendToClaudeSession?.().catch(()=>'off');$('tell').hidden=c!=='available';const deliver='userActivation'in MessageEvent.prototype?'send':'stage';$('tell').onclick=()=>{$('tellm').textContent='';r.sendToClaudeSession({choice:'대사를 녹음했어. 게임에 넣어 줘'},{deliver}).then(()=>$('tellm').textContent='채널을 확인해 주세요.').catch(()=>$('tellm').textContent='전달되지 않았을 수 있어요. 채팅에 직접 보내 주세요.')}});
+}</script>
+</body></html>

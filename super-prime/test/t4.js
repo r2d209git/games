@@ -1,0 +1,2 @@
+const boot=require('./harness');(async()=>{const a=await boot({w:390,h:367});a.$('start').click();const S=a.g.S;S.lv=5;S.seen={start:1,lv2:1,lv3:1,wraith:1,brute:1};S.depth=6;S.pts=3;a.run(4);while(!(a.g.scene.hero.act==='swing'&&a.g.scene.hero.t>a.g.scene.hero.wind+.05))a.run(1/30);a.$('say').hidden=true;a.shot('/root/g/f.png');a.html('/root/g/f.html','file:///root/g/f.png');
+const t=Date.now();for(let i=0;i<120;i++)a.run(1/30);console.log('프레임당',(Date.now()-t)/120,'ms (CPU만)');process.exit(0)})();

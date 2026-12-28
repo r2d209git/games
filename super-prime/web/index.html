@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>슈퍼 프라임한 나</title>
+<meta name="claude:search" content="어두운 도시의 폐역과 물탑촌을 무대로 한 웹툰풍 택티컬 RPG. 등급 측정 불가 P0 윤하진이 마루, 석궁을 든 연우, 방패를 든 무진과 함께 칸 전장에서 턴제로 싸우고, 거미여왕 보스전에서는 예고를 읽고 기술을 골라 맞서요. 이야기, 마을, 의뢰, 대장간, 상점, 장비, 기술 강화가 있는 가로 화면 헌터물 게임.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="cv" aria-label="게임 화면"></canvas>
+  <section id="hud" aria-label="전투 정보"></section>
+  <i id="inset"></i>
+  <section id="pins" aria-label="마을"></section>
+  <p id="banner" role="status" hidden></p>
+  <div id="luck" role="status" hidden></div>
+  <div id="bark" role="status" hidden></div>
+  <div id="qte" role="button" aria-label="지금 눌러서 반격" hidden></div>
+  <section id="story" data-a="next" aria-live="polite" hidden></section>
+  <section id="sheet" role="dialog" aria-modal="true" hidden></section>
+  <section id="title" hidden></section>
+  <p id="toast" role="status" hidden></p>
+</main>
+<noscript>이 게임은 자바스크립트를 켜야 할 수 있어요.</noscript>
+<script src="meta.js"></script>
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="duel.js"></script>
+<script src="story.js"></script>
+<script src="icons.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+<script src="field.js"></script>
+<script src="duelview.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
