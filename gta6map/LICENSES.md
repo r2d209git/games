@@ -7,6 +7,8 @@
 | `app/base.json` | 땅, 길, 철도 | Open GTA 6 Map | CC BY 4.0 |
 | `app/points.json`, `data/ko/` | 핀 위치, 이름, 공략 글 | Open GTA 6 Map, GTA6Help, GTAVIMap | Open GTA 6 Map과 GTA6Help에서 온 부분은 CC BY 4.0, GTAVIMap에서 온 부분은 아래의 GTAVIMap 조건 |
 | `app/stats.json`, `data/stats/` | 차량과 총기 성능, 세트, 가격 | The Games Wiki와 아래에 적은 곳 | CC BY-NC-SA 4.0 (`vehicles_mit.txt`는 MIT) |
+| `app/pics.js`의 차와 무기 그림(v, w), `src/pics.mjs` | 종류를 알아보게 직접 그린 그림 | 이 저장소 | 아직 정하지 않음 |
+| `app/pics.js`의 아이콘(i) | 종류 아이콘 | Phosphor Icons | MIT |
 | `app/index.html`, `app/app.js`, `app/meta.js`, `src/` | 직접 만든 코드와 종류별 공략 글 | 이 저장소 | 아직 정하지 않음 |
 
 `points.json`의 핀마다 `q` 값이 출처를 알려 줘요. `o`는 Open GTA 6 Map, `g`는 GTA6Help에서 받은 자료(GTAVIMap 또는 GTA6Help), `og`는 둘이 겹친 자리예요.
@@ -45,6 +47,33 @@
 MIT License
 
 Copyright (c) 2026 genus-garland
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Phosphor Icons
+`app/pics.js`의 아이콘은 [Phosphor Icons](https://phosphoricons.com)의 채운 모양에서 왔어요. 무기 아이콘 하나는 직접 그렸어요.
+
+```
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

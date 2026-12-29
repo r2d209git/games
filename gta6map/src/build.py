@@ -7,6 +7,7 @@ sys.path.insert(0,ROOT+'/src')
 from cats import CATS,GROUPS
 from places import P
 import stats
+from kinds import vpic,wpic,PK,PN,WN
 from names import ko as hangul
 D=OM+'/public/data/'
 m=json.load(open(M))
@@ -226,7 +227,7 @@ def vmethod(g):
     if re.search('작전',g): return '강도 작전'
     if re.search('보상|선물|모두 |임무|이벤트|이스터에그',g): return '임무나 도전 보상'
     return '정해진 자리' if g else ''
-PINS=collections.defaultdict(list);TIER=collections.Counter()
+NOP=[];PCN=collections.Counter();PINS=collections.defaultdict(list);TIER=collections.Counter()
 out=[];miss=collections.Counter();unm=[]
 FAR={'drone':150,'race':150,'stunt':100,'bridge':150,'waink':100,'meditation':100,'underwater':120,'streetart':60}
 for x in m:
@@ -255,6 +256,9 @@ for x in m:
         if a and a!=t: r['a']=a
     if c in('vehicle','weapon'):
         h,k,nm=gear(x,g);r['h']=h;TIER[c,h]+=1
+        pc=vpic(nm or x['name']) or (vpic(VB[int(k[1:])]['n'],VB[int(k[1:])]['k']) if k and k[0]=='v' else '') or (vpic(x['name'],(VR[int(k[1:])]['m'] or {}).get('k','')) if k and k[0]=='r' else '') if c=='vehicle' else wpic(nm or x['name']) or wpic(t)
+        if pc: r['g0']=pc;PCN[c]+=1
+        else: NOP.append(t)
         if k: r['k']=k;PINS[k].append(r['i'])
         if h=='r':
             if c=='vehicle': w=vmethod(g)
@@ -271,7 +275,11 @@ open(app+'points.json','w').write('[\n'+',\n'.join(json.dumps(r,ensure_ascii=Fal
 # ---------- 성능표
 J=[]
 def rec(id,**k):
-    a=hangul((k.get('b','')+' ' if k.get('b') else '')+k['n']);k['a']=a
+    if k['t']=='v':
+        g0=vpic(k['n'],k.get('k','') or '');k['g0']=g0
+        if not k.get('k') and g0: k['k']=PK[g0]
+    else: k['g0']=wpic(k['n'])
+    k['a']=hangul(k['n']);k['ab']=hangul(k['b']) if k.get('b') else ''
     k={a:b for a,b in k.items() if b not in(None,'',[]) and not(isinstance(b,list) and all(q is None for q in b))};J.append(dict(id=id,p=len(PINS[id]),**k))
 for q in VB: rec(VID[q['n']],t='v',n=q['n'],b=q['b'],k=q['k'],v=q['v'],r=q['r'],m=q['m'],q=q['q'])
 for q in VR:
@@ -281,12 +289,14 @@ for q in WB: rec(WID[q['n']],t='w',n=q['n'],k=q['k'],v=q['v'],g=q['g'],m=[q['m']
 for q in WV: rec(UID[q['n']],t='w',h=1,n=q['n'],k=q['k'],v=q['v'],g=q['g'],m=[q['m']],d=WID.get(q['b'],''),l=q['l'],q='w' if q['v'][0] is not None else '')
 open(app+'stats.json','w').write('[\n'+',\n'.join(json.dumps(j,ensure_ascii=False,separators=(',',':')) for j in J)+'\n]')
 has=lambda j:any(q is not None for q in j.get('v',[])+j.get('r',[]))
+print('그림 없음 모델',[j['n'] for j in J if not j.get('g0')])
 GR=dict(tier={f'{a}_{t}':n for (a,t),n in TIER.items()})
 for t in 'vw':
     A=[j for j in J if j['t']==t];R=[j for j in A if j.get('h')]
     GR[t]=dict(models=len(A)-len(R),modelStat=sum(has(j) for j in A if not j.get('h')),rare=len(R),rarePin=sum(j['p']>0 for j in R),rareStat=sum(has(j) for j in R),rareBase=sum((not has(j)) and bool(j.get('d')) for j in R),missing=[j['n'] for j in R if not j['p']],noStat=[j['n'] for j in R if not has(j) and not j.get('d')])
 c0=[r for r in out if r['c'] in('vehicle','weapon')];SJ={j['id']:j for j in J}
 for c in('vehicle','weapon'): GR[c+'PinStat']=sum(1 for r in c0 if r['c']==c and r.get('k') and (has(SJ[r['k']]) or SJ[r['k']].get('d')))
+print('그림 없는 핀',NOP);GR['pic']=dict(vm=sum(1 for j in J if j['t']=='v' and j.get('g0')),wm=sum(1 for j in J if j['t']=='w' and j.get('g0')),vp=PCN['vehicle'],wp=PCN['weapon'],vk=len({j.get('g0') for j in J if j['t']=='v'}),wk=len({j.get('g0') for j in J if j['t']=='w'}));GR['pn']=dict(PN,**WN)
 GR['missable']=sum(1 for j in J if j.get('l'))
 print(json.dumps(GR,ensure_ascii=False))
 print('base fallback',[(j['n'],SJ[j['d']]['n']) for j in J if j['t']=='v' and j.get('h') and not has(j) and j.get('d')])

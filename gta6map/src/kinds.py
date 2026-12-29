@@ -1,0 +1,28 @@
+"""이름으로 차종과 무기 종류 그림을 고른다. 모르면 빈 값."""
+import re
+VR=[(r'Cargobob|Buzzard|Maverick|[Vv]olito|Volatus|Swift|Valkyrie|Sparrow|Crake|elicopter|Iron Mule','heli'),(r'Fighter|Shamal|Nimbus','jet'),(r'Dodo|eaplane','seaplane'),(r'Duster','biplane'),(r'Mallard|Millard|Mammatus|Streamer|300-H|Small Plane','plane'),
+(r'Airboat','airboat'),(r'Azure|Sedna|Sedena|Hydroblast|Jet Ski|^Seashark','jetski'),(r'Kayak','kayak'),(r'Enchantress|Cargo Ship|Dibnah|Marquis','yacht'),(r'Torlan|CB69|Rhode|L35P|L20S|\bTao\b|Squalo|Speeder|Clarion|Blade 500|S23|Speedboat|Seacab|Tide Zilla','boat'),
+(r'Tank|Rhino','tank'),(r'\bAPC\b|Ridgway','armored'),(r'Monster|Marshall','monster'),(r'Love Buggy|Outlaw|Mer-Can Blast|Bandito|Injection|Dominator Buggy','buggy'),(r'Caddy','cart'),(r'Street Blazer|Trail Blazer|Verus','atv'),(r'Boomazoom','mower'),
+(r'Zombie Bobber|Nightblade|Sovereign|Avarus','chopper'),(r'Sanchez|Manchez|Enduro|Cliffhanger|Esskey','dirt'),(r'Nimbe|Ragno|Aphid','scooter'),(r'Alvino|Carbon RS|Carbos RS|Double-T|FCR|FRC|Lectro|SFB|sports bike','sportbike'),(r'BMX|Bicycle|Scorcher|Erode|Cruiser|Crusher|Lombike|Aerobike|Fan-E','bicycle'),
+(r'Bulldozer|Excavator|Telehandler','heavy'),(r'Tractor with|Furrow','tractor'),(r'Tow Truck|Airtug','tow'),(r'Bus\b','bus'),(r'Phantom|Hauler|Packer|Tractor Trailer','truck'),(r'Dump|Rubble|Biff|Cement|Bucket|Grapple|CR5013|Waste ?[Ll]ander|Guardian TX2|D7700|Iota|MB2-10','work'),(r'Ambulance|Pumper','ambulance'),(r'Boxville|Benson|Mule|Yankee|Stockade|Taco|Police Riot|Shifter','boxvan'),(r'Journey|Moocher|Trotter','camper'),(r'Brigade','work'),
+(r'Golfer|Hustler|Rocket Slamvan','hotrod'),(r'Slamvan|Yosemite|Walton|\'70 Reclaimer|Reclaimer \'70|Finns Reclaimer|Picador|Ganado|Garado|Rancher|Bobcat 500|Applesauce Bobcat|Broken Oak Bobcat','oldpickup'),
+(r'Kamacho|Mesa|Crawler|Hellion|Dorado|Mammoth Patriot|Patriot \'92','offroad'),(r'Blista|Greta|Hatchback','hatch'),
+(r'Devanity|DeVanity|Hermes|Buccaneer|Manana|Chino|Sungrazer|Parkland|Emperor \'85|\'85 Emperor|Albany Emperor|Sunrise Emperor|\'55 Sta|Impaler \'80|\'80 Impaler|Lowrider \(garage','classic'),
+(r'RSX|Emerus|Vitello|Furia|Tempesta|Zorrusso|Thrax|Infernus|Cheetah|Delaney','super'),(r'Comet|Coquette D10|Banshee|Carbonizzare|Growler|Mamba|Neon|Kit Car|Skyline|Coquette$|Invetero Coquette|Vinyl Coquette|Enforcer Coquette','sport'),(r'Gauntlet|Dominator|Vigero|Phoenix|Stallion|Vamos|Tulip|Coquette|Deviant|Transgressor|Ruiner|Martha\'s Declasse','muscle'),
+(r'Schafter|Schafer|Stanier|Stainer|Primo|Grouse|Chavos|Buffalo|Sultan|Taxi','sedan'),(r'Windsor|Elegy|Cypher|Paragon','coupe'),(r'Baller|Cavalcade|Jubilee|Toros|Dubsta|Granger','suv'),(r'Caracara|Sandking|Bobcat|Riata|Bison|Contender|Rebel|Truck \(garage','pickup'),(r'Spiritz|Spritz|Rumpo|Burrito|Youga|Speedo','van')]
+KP={'쿠페':'coupe','머슬':'muscle','픽업':'pickup','세단':'sedan','스포츠카':'sport','슈퍼카':'super','SUV':'suv','밴':'van','오토바이':'sportbike','트럭':'work','사륜 오토바이':'atv','잔디깎이':'mower','자전거':'bicycle','험지 버기':'buggy'}
+PK={'heli':'헬기','jet':'제트기','seaplane':'수상 비행기','biplane':'복엽기','plane':'비행기','airboat':'에어보트','jetski':'제트 스키','kayak':'카약','yacht':'큰 배','boat':'보트','tank':'전차','armored':'장갑차','monster':'몬스터 트럭','buggy':'험지 버기','cart':'골프 카트','atv':'사륜 오토바이','mower':'잔디깎이','chopper':'오토바이','dirt':'오토바이','scooter':'오토바이','sportbike':'오토바이','bicycle':'자전거','heavy':'중장비','tractor':'트랙터','tow':'견인차','bus':'버스','truck':'트럭','work':'트럭','ambulance':'긴급','boxvan':'밴','camper':'밴','hotrod':'머슬','oldpickup':'픽업','offroad':'SUV','hatch':'쿠페','classic':'머슬','super':'슈퍼카','sport':'스포츠카','muscle':'머슬','sedan':'세단','coupe':'쿠페','suv':'SUV','pickup':'픽업','van':'밴'}
+PN=dict(PK,classic='클래식카',hotrod='핫로드',hatch='해치백',oldpickup='옛 픽업',offroad='험지 SUV',chopper='크루저 오토바이',dirt='험지 오토바이',scooter='스쿠터',sportbike='스포츠 오토바이',camper='캠핑카',boxvan='박스 밴',truck='대형 트럭',work='작업 트럭',ambulance='구급차')
+def vpic(n,k=''):
+    for r,p in VR:
+        if re.search(r,n): return p
+    return KP.get(k,'')
+WR=[(r'Shotgun and Sniper|Deever Tech DSG,|2 Crates|무기 보관실|무기 창고|무기가 실린','case'),(r'H-AT|로켓','rocket'),(r'GLR40|유탄','launcher'),(r'Boomer','launcher'),(r'신호총','flare'),(r'작살총','speargun'),(r'LMG|M350','lmg'),
+(r'Hobo|Shortstraw','sawedoff'),(r'Drifter|Longshot','doublebarrel'),(r'Moreland|Gorse|AZ1200|KVGA|Verro|Super400|Comshot|Shotgun','shotgun'),(r'W-10|VF5C|Type 9','minismg'),(r'Vatra|DSG|DW-9|VF5|PD-90','smg'),
+(r'Laird|SM-?69|SMS?-01|FF-SR|FF-50|Sniper|저격총|Hunting Rifle|W-22','sniper'),(r'Mediator|W-14|M306','marksman'),(r'556|Heathen|VF-G1|KZ-59|Hind|FRA\b','rifle'),(r'WCR|H&L|Hawk & Little \.38|Mustang|Akulus|Morgan|Revolver','revolver'),(r'Nipper|Assassin Pistol','minipistol'),(r'K17|ES9|ES18|DRX|1922|Kalinga|Pistol|\.50','pistol'),
+(r'방망이|\bBat\b','bat'),(r'마체테','machete'),(r'식칼|부엌칼','cleaver'),(r'칼|Knife|Blade','bladeknife'),(r'큰 망치','sledge'),(r'망치','hammer'),(r'렌치','wrench'),(r'쇠지레','crowbar'),(r'쇠파이프','pipe'),(r'삽','shovel'),(r'골프채','golf'),(r'당구','cue'),(r'너클','knuckles'),(r'화염병','molotov'),(r'수류탄','grenade'),(r'섬광탄','flashbang'),(r'점착','sticky'),(r'휘발유','jerry'),(r'방탄복','armor'),(r'미식축구','ball'),(r'라켓','racket'),(r'원반','disc')]
+WN=dict(pistol='권총',minipistol='소형 권총',revolver='리볼버',smg='기관단총',minismg='소형 기관단총',shotgun='산탄총',doublebarrel='쌍열 산탄총',sawedoff='짧은 산탄총',rifle='돌격소총',marksman='전술소총',sniper='저격총',lmg='기관총',rocket='로켓 발사기',launcher='유탄 발사기',flare='신호총',speargun='작살총',bat='방망이',bladeknife='칼',machete='마체테',cleaver='식칼',hammer='망치',sledge='큰 망치',wrench='렌치',crowbar='쇠지레',pipe='쇠파이프',shovel='삽',golf='골프채',cue='당구 큐',knuckles='너클',molotov='화염병',grenade='수류탄',flashbang='섬광탄',sticky='점착 폭탄',jerry='휘발유 통',armor='방탄복',ball='미식축구공',racket='라켓',disc='원반',case='무기 상자')
+def wpic(n):
+    for r,p in WR:
+        if re.search(r,n): return p
+    return ''
