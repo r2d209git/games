@@ -1,0 +1,182 @@
+# 희귀 차량(세트 차량) 자체 수치. 출처: The Games Wiki, CC BY-NC-SA 4.0
+# 이름|포장도로 점수|험로 점수|속도
+Dante's Vitello|873|297
+Black Widow Emerus|863|212
+Seaspray Emerus|863|213
+Honeycomb Emerus|862|213
+Purple Drank Emerus|862|157
+Royal Ruby Emerus|852|213
+Andrew Node's Thrax|847|292
+Splattered Vitello|844|296
+Lipgloss Vitello|832|297
+Status RSX|811|270
+Dragon Gate Furia|810|239
+Tsunami Zorrusso|810|302
+Dolce Vita RSX|808|270
+Mojito Tempesta|807|284
+Big Cat Furia|781|239
+Raul's Tempesta|761|631
+Gold Rope Infernus|757|240
+Gold Rush Tempesta|748|284
+Valiant Tempesta|748|284
+Preziosa Cheetah|633|350
+1010 Cheetah|708|283
+Smuggler Caracara|537|814
+Cheshire Rebel|522|428
+Alpha Bison|494|771
+Trash Rebel|489|389
+Jackals Caracara|473|656
+Truth & Justice Caracara|467|777
+Busted Cheater Rebel|460|639
+Blue Silk Walton|455|378
+Bret's Rebel|455|713
+Gravekeeper Walton|444|328
+Old Glory Caracara|436|619
+Beach Candy Bobcat|414|382
+Flamingo Bobcat|406|368
+Cultivator Sandking|391|645
+Gator Shack Bison|386|580
+Beer Nuts Yosemite|383|621
+Fruit Outlet Walton|379|274
+Tap-Tap Walton|379|274
+AudaCity Sandking|358|544
+Red Apple Orchard Rancher|345|516
+Flower Powered Rancher|326|390
+Mud Crasher Rancher|307|547
+Finns Reclaimer|275|208
+Devil's Rope Gauntlet|761|169
+Copperheads Gauntlet|703|324
+Twinstripe Vigero|656|219
+Murica Dominator|635|219
+Firebug Dominator|632|305
+Darkling Dominator|626|280
+Kinetic Dominator|607|279
+Rampant Stallion|585|229
+Bloodbath Phoenix|560|402
+Caliente Picador|549|369
+Sal's Chino|544|208
+Emancipator Stallion|541|364
+Spiderweb Coquette|541|375
+Anarchist Dominator|539|126
+Cherry Bomb Chino|537|357
+Revenant Gauntlet|532|270
+DriveShaft Gauntlet|532|272
+Oubliette Coquette|525|368
+Cuban Hermes|515|347
+Soaring Phoenix|513|275
+Apocalypse Stallion|512|702
+Battler Picador|506|329
+Verdant Buccaneer|501|360
+Seafoam Picador|499|333
+Raul's Coquette Classic|492|362
+Martha's Vamos|487|318
+Citrus Ganado|483|263
+Born Free Deviant|476|330
+Teniente Manana|475|182
+Bullion Gauntlet|474|334
+Axanthic Transgressor|472|336
+Blazin' Phoenix|464|259
+Smush! Ganado|458|330
+DriveShaft Devanity|450|331
+Beast Chino|447|321
+Trippin' Picador|440|313
+Rocket Slamvan|435|211
+Pink Gin Tulip|419|332
+Cotton Candy Devanity|413|293
+Applesauce Bobcat|412|321
+Mountain Yosemite|401|662
+Broken Oak Bobcat|397|306
+Cereza Manana|364|190
+Grady's Slamvan|334|211
+Pixel Elegy|776|150
+Yago's Elegy|757|208
+Chameleon Elegy|652|295
+Drifter Elegy|532|114
+Burning Cypher|707|124
+Pop Art Cypher|669|272
+Bareback Cypher|656|574
+DWNPLY's Schutzen|656|329
+Queen Bee Paragon|654|316
+Blue Drake Penumbra|637|155
+Party Girl Penumbra|512|331
+Bourbon Windsor|607|389
+GILF Windsor|589|372
+Gold Scarab Windsor|588|369
+Turbo Ruiner|534|376
+Ahol Blista|516|310
+She's All That Blista|437|291
+Glitterbomb APOC|488|292
+DriveShaft Hustler|447|258
+Red Hot Hustler|428|215
+Cousin Carlo's Akane|431|296
+Monster Futo|391|583
+Shrimp and Save Shifter|391|206
+DriveShaft Youga|387|199
+Truther Burrito|361|203
+Bugstars Burrito|361|203
+Circles of Hell Youga|321|194
+Elven Queen Youga|321|194
+Acid Youga|321|194
+Tropic Dawn Youga|321|194
+Third Eye Youga|300|175
+Interdimensional Youga|296|173
+King of Swing Youga|296|173
+Cherry Popper Boxville|276|189
+Love Fist Youga|252|392
+DriveShaft Journey|227|114
+Erotic Journey|227|114
+Preacher's Moocher|224|124
+Gentrifier Comet|776|238
+Class Act Comet|757|296
+Vice Vinyl Coquette|753|245
+Endurance Mamba GT|723|198
+Hornet Growler|719|279
+Enforcer Coquette|712|238
+Revival Kit Car|663|286
+DriveShaft Banshee|657|743
+Buttermilk Comet Retro|625|379
+Bubblegum Growler|616|274
+Vanessa's Growler|616|274
+Moses' Sultan|533|352
+Charred Toros|623|525
+Lustrous Toros|604|396
+Freddie's Dubsta|603|494
+Fatstaks Dubsta|581|416
+Diamond Jubilee|577|383
+Pink Licorice Astron|577|353
+Pink Sunset Baller|541|353
+Big Shot Baller-STD|540|439
+Black Moth Kamacho|514|814
+Princess Jubilee|512|663
+Booty Bang Cavalcade|503|332
+Narcos Cavalcade|503|332
+Gunrunner Kamacho|489|727
+Red Queen Dubsta|480|399
+Gilded Dubsta|479|398
+Nancy's Crawler|426|688
+Allegiance Dorado|373|314
+Survivor Riata|362|617
+1776 Phantom|191|124
+Burnished Alvino|-|-|7.6
+KD's SFB 1000|-|-|7.1
+Emilio's Lectro|-|-|7.4
+Smokescreen Carbon RS|-|-|7
+Hung Carbon RS|-|-|6.7
+Crushed Velvet Double-T|-|-|6.3
+Dogfight FCR|-|-|6.3
+Booty FCR 1000|-|-|5.9
+Thicc Esskey|-|-|5.6
+DriveShaft Sovereign|-|-|6.1
+Blood Fever Sovereign|-|-|5.9
+Obsidian Sovereign|-|-|4.9
+Searing Zombie Bobber|-|-|5.6
+Malibu Zombie Bobber|-|-|5.7
+Emerald Zombie Bobber|-|-|5.5
+Oxygen Zombie Bobber|-|-|5.4
+Sandblasted Cliffhanger|-|-|5.3
+Magma Cliffhanger|-|-|4.9
+Pharaoh Sanchez|-|-|5
+Royal Sanchez|-|-|3.9
+Tropical Manchez|-|-|4.7
+Pacific Manchez|-|-|5.2
+Monarch Avarus|-|-|3.6

@@ -1,0 +1,12 @@
+# 위 표에 없는 모델의 속도만. 출처: genus-garland/gta6-vehicles (MIT, gta6spot.ru), 게임 화면 표시 속도(0~10)
+Nightblade|Western|오토바이|4.4
+Zombie Bobber|Western|오토바이|4.4
+'72 Enduro|Dinka|오토바이|3.9
+Street Blazer|Nagasaki|사륜 오토바이|2.8
+Verus|Dinka|사륜 오토바이|2.8
+Nimbe|Nagasaki|오토바이|2.6
+Ragno|Taci|오토바이|2.6
+Aphid|Bravado|오토바이|2.1
+Fan-E|Shift-E|자전거|0.7
+Boomazoom|Maibatsu|잔디깎이|0.2
+'67 Dominator Buggy|Vapid|험지 버기|5

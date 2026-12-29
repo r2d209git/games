@@ -1,0 +1,133 @@
+# 특별 총기 성능. 출처: The Games Wiki, CC BY-NC-SA 4.0. 게임 화면 표시 수치(0~10)
+# 이름|기본 총|공격력|정확도|사거리|조작성|탄창|가격
+Assassin Nipper .38|Scorpio Nipper .38|2.8|3.5|2.7|8.7|8|-
+Low Point Nipper .38|Scorpio Nipper .38|2.8|3|3|9|8|-
+Turnt Nipper .38|Scorpio Nipper .38|2.8|3.2|3|8.8|8|-
+Zodiac Nipper .38|Scorpio Nipper .38|2.8|3.5|3|8.8|8|-
+Mahi Nipper .38|Scorpio Nipper .38|2.8|3|3|9|-|1160
+Duval Signature ES9|Girardi ES9|4.2|5.5|4.7|8.2|15|-
+Quarter Mile ES9|Girardi ES9|4.2|5.6|4.2|8.3|15|-
+Sand Storm ES9|Girardi ES9|4.2|5.2|4.4|8.4|15|1470
+Guardian ES18|Girardi ES18|4.2|4.6|4.8|7.7|30|-
+Caminos Signature K17|Klose K17|4|4.2|3.8|8.5|-|-
+DWNPLY's K17|Klose K17|4|4.5|4.1|8.2|-|-
+EJ's K17|Klose K17|4|4.5|3.8|8.5|-|-
+PTT Youngin$ K17|Klose K17|4|4.5|4.1|7.9|-|-
+San4San K17|Klose K17|4|4.6|3.8|7.8|-|-
+Nite Raptor K17|Klose K17|4|4.9|4.1|8|17|2050
+Dumpster K17 MCD|Klose K17 MCD|4|3.7|4.5|6.8|-|-
+Stoner K17 MCD|Klose K17 MCD|4|3.2|4.2|7.3|-|-
+The Patriarch DRX|Schlamm DRX|4|4.9|4.2|7.2|21|-
+Rogue Alpha DRX|Schlamm DRX|4|4.4|4.2|8|17|4410
+Brainwasher 1922|Duke 1922|5.5|4.8|4.6|8|8|-
+Brian's 1922|Duke 1922|5.5|5.1|4.6|8.1|8|-
+Deadringer 1922|Duke 1922|5.5|4.8|4.6|8|8|-
+Money Bag 1922|Duke 1922|5.5|4.8|4.6|8|8|-
+Martha's 1922|Duke 1922|5.5|4.8|4.6|8|8|-
+Monty's 1922|Duke 1922|5.5|4.8|4.6|8|8|-
+Raul's 1922|Duke 1922|5.5|5.3|4.9|7.6|8|-
+Russo's 1922|Duke 1922|5.5|4.8|4.6|8|8|-
+The Silver 1922|Duke 1922|5.5|5.1|4.6|8.1|8|2210
+Black Eagle Import Kalinga .50|Fairview Kalinga .50|7|4.2|5|7.6|7|-
+Convict Kalinga .50|Fairview Kalinga .50|7|4.2|5|7.4|7|-
+Gil's Kalinga .50|Fairview Kalinga .50|7|4.3|5|7.9|7|-
+Iron & Oak WCR1|Wortham WCR1|2.2|4.1|4.7|8.8|-|1260
+Cargo H&L .38|Hawk & Little .38|2.5|5|4.5|8.6|6|-
+Donnie's H&L .38|Hawk & Little .38|2.5|5|4.1|9|6|-
+Lyle's H&L .38|Hawk & Little .38|2.5|5|4.1|9|6|-
+Ride Free H&L .38|Hawk & Little .38|2.5|5.3|4.9|8.2|6|-
+Jack Sheepe H&L .38|Hawk & Little .38|2.5|5.2|4.9|8|6|2260
+Couch Potato Mustang .357|Duke Mustang .357|5.7|4.5|5.1|8.4|6|-
+Honky Tonk Mustang .357|Duke Mustang .357|5.7|5|5.9|7.2|6|3780
+Kingfishers Akulus|Scorpio Akulus|7|5.3|6.4|7.2|6|-
+Swamp Bait Akulus|Scorpio Akulus|7|4.2|6.4|7.2|6|-
+Bae-Luxe's W-10|Wortham W-10|4.2|3.2|3.5|7.5|20|-
+Chromium W-10|Wortham W-10|4.2|3.1|3.2|6.9|50|-
+Little Friend W-10|Wortham W-10|4.2|3.4|3.2|6.6|50|-
+Roxy's W-10|Wortham W-10|4.2|3.2|3.5|7.5|20|-
+Tyrone's W-10|Wortham W-10|4.2|4.7|3.5|5.4|50|-
+Moneymaker W-10|Wortham W-10|4.2|3.2|3.9|6.5|50|1557
+Marabunta Grande Type 9|Zhang Wu Type 9|4.2|4.5|3.5|6.7|20|-
+Neon Sunset Type 9|Zhang Wu Type 9|4.2|4.3|3.9|6.6|20|2310
+Conspiracist Type 9|Zhang Wu Type 9|4.2|5|3.9|5.8|21|-
+Eris Fresh DSG|Deever Tech DSG|4.2|3.8|4|7.3|30|-
+Pocketblast DSG|Deever Tech DSG|4.2|5.2|4.4|5.9|30|2840
+Chronic Vatra|BZI Vatra|4.2|5.5|3.6|4.6|50|-
+Double Cross Vatra|BZI Vatra|4.2|3.8|3.6|6.5|36|-
+Kolt & Associates Vatra|BZI Vatra|4.2|4.8|3.6|5.3|50|-
+Spangled Vatra|BZI Vatra|4.2|4|4|6.3|20|2520
+Furry DW-9|Schlamm DW-9|4.2|4.2|4|7.1|30|-
+Dazzler DW-9|Schlamm DW-9|4.2|6.3|4.2|4.6|30|3680
+Crabshack VF5|Vom Feuer VF5|4.2|4.2|4.5|7.1|30|-
+Guardia Brothers VF5|Vom Feuer VF5|4.2|6.7|4.2|4.5|40|-
+Midlife Crisis VF5|Vom Feuer VF5|4.2|5.3|4.5|6|40|-
+Scrapper VF5C|Vom Feuer VF5C|4.2|3.5|3.7|8.2|40|-
+Gutterball Moreland 850|Fortune & Son Moreland 850|7.5|5.7|2.9|3.6|8|-
+Watcher Pro Moreland 850|Fortune & Son Moreland 850|7.5|4.4|2.5|5|8|1470
+CPD Moreland 850|Fortune & Son Moreland 850|7.5|4.9|2.5|4.9|8|-
+San4San Gorse 425|Fortune & Son Gorse 425|7.5|3.6|2|6.7|5|-
+Smuggler Gorse 425|Fortune & Son Gorse 425|7.5|3.8|2|6.2|5|-
+Basher Gorse 425|Fortune & Son Gorse 425|7.5|4.1|2|5.9|5|-
+Dirty Drifter|Shrewsbury Drifter|8|4.3|2.5|4.8|2|-
+Darknite Drifter|Shrewsbury Drifter|8|4.7|2.5|4.7|2|2420
+Marabunta Grande Hobo|Shrewsbury Hobo|8|3.6|2|6.4|2|-
+Backdoor Hobo|Shrewsbury Hobo|8|3.6|2|6.4|2|2502
+Final Chapter Shortstraw|Mason & Keen Shortstraw|8|3.6|2.4|6|2|-
+Woodhatch Longshot|Mason & Keen Longshot|8|4.4|2.5|5|2|2990
+Nitepower AZ1200|Girardi AZ1200|7.4|5.1|2.1|5.8|5|4830
+Throttler Verro|Girardi Verro|7.4|4.2|2|6.6|5|-
+Hostile Super400|Girardi Super400|7.4|4.3|3.3|5.3|7|-
+Bruiser Super400|Girardi Super400|7.4|4.2|2.5|5.3|7|5930
+Final Chapter KVGA-12|Kozlov KVGA-12|7.2|5.5|2.1|4.5|12|-
+Hellspawn Comshot 12|Goodwin Comshot 12|7.7|4.2|2.5|4|7|-
+Unpacked Comshot 12|Goodwin Comshot 12|7.7|4.5|2.5|3.7|7|-
+Clunker 556|Duke 556|5|5.8|5.8|6.8|30|-
+Cockroach Xtreme 556|Duke 556|5|6.1|5.5|6.1|40|-
+Cold War 556|Duke 556|5|7.5|7.3|4|30|-
+GRX 556|Duke 556|5|6.3|5.8|5.9|40|-
+Kolt & Associates 556|Duke 556|5|7.5|6.1|5.2|30|-
+Raul's CQB 556|Duke 556|5|5.7|5.6|6.9|40|-
+Raul's Heist 556|Duke 556|5|6.5|-|6.5|30|-
+Star Spangled 556|Duke 556|5|6.6|6.2|5.3|40|3050
+Kingpin Heathen|Hillinger Heathen|5|6.9|6.6|5.1|20|-
+Vice City Heathen|Hillinger Heathen|5|7.4|6.2|5.1|20|5150
+La Polilla Negra VF-G1|Vom Feuer VF-G1|5|6.2|5.6|6.2|30|-
+Drug Mule KZ-59|Kozlov KZ-59|5.4|4.5|6.5|5.9|30|-
+La Polilla Negra KZ-59|Kozlov KZ-59|5.4|5.2|6.5|5.2|30|-
+Marabunta Grande KZ-59|Kozlov KZ-59|5.4|4.5|6.5|6|30|-
+Pete's KZ-59|Kozlov KZ-59|5.4|5.5|6.1|5.7|30|-
+San4San KZ-59|Kozlov KZ-59|5.4|5.3|6.5|5.5|30|-
+Little Cuba Hind|Kozlov Hind|5.4|2.5|4.5|7.8|40|3570
+Guardia Brothers FRA|ADB FRA|5.8|4.6|6.5|6|30|-
+Nightmare KZ-59|Kozlov KZ-59|5.4|6.3|5.9|4.8|40|2630
+Kingfishers W-22|Wortham W-22|1.5|8.4|6.7|5.4|15|-
+Redneck W-22|Wortham W-22|1.5|8.3|7|5.6|15|-
+Mossy Mediator|Hawk & Little Mediator|4.8|8.1|7|5.1|17|1890
+Copperheads W-14|Wortham W-14|5.8|7.9|6.3|5.2|20|-
+Shack Attack W-14|Wortham W-14|5.8|7.2|6.8|5.5|20|-
+Black Eagle Import M306 TMR|Hillinger M306 TMR|6.2|9.5|7.5|4.1|20|-
+Hunter's Laird 350|Fortune & Son Laird 350|6.5|9.6|8.9|3.1|5|-
+Kingfishers Laird 350|Fortune & Son Laird 350|6.5|8.6|8.4|3.9|5|-
+Mister Mangrove Laird 350|Fortune & Son Laird 350|6.5|9.2|8.7|3.8|5|-
+Twin's Laird 350|Fortune & Son Laird 350|6.5|9.1|8|3.7|5|-
+Fincredible Laird 350|Fortune & Son Laird 350|6.5|9.2|9.4|3.1|6|2000
+Cruel Huntsman's SM-69|Shrewsbury SM-69|6.8|8.4|8.3|3.2|5|-
+Killtelligence SM-69|Shrewsbury SM-69|6.8|9.2|9.3|1.8|5|-
+Firebreak SM-69|Shrewsbury SM-69|6.8|9.2|9.8|1.7|5|3890
+FIB SM-69|Shrewsbury SM-69|6.8|8.6|8.8|2.2|6|-
+Gun Nut SMS-01|Shrewsbury SMS-01|6.8|9.4|9.2|1.9|10|-
+IAA SMS-01|Shrewsbury SMS-01|6.8|8.8|8|2.8|5|-
+Internal Affairs FF-SR|Fairview FF-SR|8|9.3|8.7|2|10|-
+Island Poacher FF-50|Fairview FF-50|8.5|9|8.5|1.4|5|-
+Francisco's LMG 6|Goodwin LMG 6|6.8|3.9|6.5|2|100|-
+Mercenary LMG 6|Goodwin LMG 6|6.8|3.6|6.5|2.3|100|-
+Deever Tech GLR40|Deever Tech GLR40|9.2|6|4|5|6|-
+Buntosaurus Bat||-|-|-|-|-|-
+Bae-Luxe's Bat||-|-|-|-|-|-
+Candy Suxxx Bat||-|-|-|-|-|-
+Shark Knife||-|-|-|-|-|-
+Explorer's Knife||-|-|-|-|-|-
+Tallaloko Knife||-|-|-|-|-|-
+Soldier's Combat Knife||-|-|-|-|-|-
+Cursed Knife||-|-|-|-|-|-
+Donnie's Knife||-|-|-|-|-|-

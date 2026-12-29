@@ -1,0 +1,66 @@
+# 희귀 차량 판매가, 등록비, 잠금 상태. 출처: The Games Wiki, CC BY-NC-SA 4.0
+# 이름|판매가|등록비|표시 (K 키 복제기 필요, L 잠김, A 경보, T 추적기)
+Smuggler Caracara|5855|5550|
+Cultivator Sandking|16095|6300|
+Truth & Justice Caracara|6490|5550|
+Firebug Dominator|7205|2950|LA
+Teniente Manana|3770|1450|
+Black Moth Kamacho|16315|6700|
+Tropical Manchez|2090|800|
+Bloodbath Phoenix|9185|3550|
+Cherry Bomb Chino|13695|5300|
+Nightlight Schafter|9350|3650|
+Purple Drank Emerus|33000|29900|
+Royal Ruby Emerus|33000|29900|
+Gunrunner Kamacho|16140|6700|
+Pink Gin Tulip|6325|2450|
+Charred Toros|22835|8950|
+Bourbon Windsor|24000|9500|
+Devil's Rope Gauntlet|21890|8500|
+Monarch Avarus|5390|2100|
+Searing Zombie Bobber|9625|3750|
+Verdant Buccaneer|7085|2800|
+Dr Sheehan's Airboat|-|-|L
+Naughty Boy Airboat|-|-|L
+Cousin Carlo's Akane|1595|-|
+Sludge Wraith Injection|1650|4650|
+Blood Moon Bandito|1650|4750|
+Cherry Popper Boxville|-|-|LA
+Bugstars Burrito|2260|2400|LA
+Truther Burrito|2365|2400|LA
+Enforcer Coquette|-|-|KAT
+Smush! Ganado|1730|-|
+Red Apple Orchard Rancher|1430|-|
+Finns Reclaimer|2165|7500|L
+Shrimp and Save Shifter|2145|-|LA
+Rainbow Ripple L20S|-|-|L
+Rudolph Tao|-|-|LA
+Valiant Tempesta|-|-|KAT
+Fruit Outlet Walton|970|-|
+Third Eye Youga|1595|5400|L
+Andrew Node's Thrax|23375|70000|
+Midnight Sun Avarus|2475|7000|LA
+Ghosts Exposed Parkland|3135|10500|
+Beach Candy Bobcat|2145|2150|K
+Hung Carbon RS|2640|2600|
+Magma Cliffhanger|2805|9400|L
+Class Act Comet|11050|34250|KAT
+Nancy's Crawler|2365|2350|
+DriveShaft Devanity|6490|21750|L
+Copperheads Gauntlet|10120|28400|LT
+Red Hot Hustler|6545|6550|LA
+Gold Rope Infernus|17160|34750|KAT
+Bloodless Jugular|10615|28550|KAT
+MyWays Manchez|935|2700|
+Caliente Picador|7520|2950|
+Flower Powered Rancher|1430|1400|
+Busted Cheater Rebel|2035|6750|LA
+Grady's Slamvan|5225|17500|L
+Emancipator Stallion|3190|10650|LA
+Holdout Sungrazer|4620|15500|T
+Martha's Vamos|1510|1800|
+Mountain Yosemite|2200|6250|LAT
+Tropic Dawn Youga|3190|3200|
+Circles of Hell Youga|3190|3200|
+Elven Queen Youga|3190|3200|
+Tsunami Zorrusso|23375|87400|KAT
