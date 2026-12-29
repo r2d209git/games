@@ -11,12 +11,13 @@
 - 한글, 영어, 초성으로 찾기. 붙여 쓰거나 글자가 조금 틀려도 비슷한 이름을 찾고, 지역을 함께 적으면 그 지역만 보여 줌
 - 지도와 목록을 함께 보며 지도 가운데에서 가까운 순서로 고르기, 다음 가까운 곳으로 넘어가기
 - 핀 8,862곳(45종류)의 공략 읽기, 희귀 차량과 특별 총기의 성능 비교하기
+- 지도에 마우스를 올리면(손으로는 빈 곳을 누르면) 구역의 이름과 경계 보기. 경계는 공식 경계가 아니라 어림이에요
 - 찾은 것 표시하기. 공개 주소에서는 표시가 지금 쓰는 브라우저에만 저장돼요
 
 그림은 차종 44가지와 무기 종류 39가지를 직접 그린 것이고 게임 속 실제 모습이 아니에요.
 
 ## 폴더
-- `app/` 웹앱 전부: index.html, app.js, meta.js(종류와 요약), pics.js(직접 그린 그림과 아이콘), points.json(핀), base.json(지형), stats.json(성능)
+- `app/` 웹앱 전부: index.html, app.js, meta.js(종류와 요약), pics.js(직접 그린 그림과 아이콘), points.json(핀), base.json(지형), stats.json(성능), areas.json(구역 경계 어림)
 - `data/ko/` 한국어 공략 글
 - `data/stats/` 차량과 총기 성능, 희귀 차량 이름, 가격
 - `src/` 자료를 합치고 앱 자료를 만드는 스크립트와 시험
@@ -28,14 +29,16 @@
 ## 다시 만들기
 1. `python3 -I src/merge.py <Open GTA 6 Map 폴더> <GTA6Help 자료 폴더> merged.json`
 2. `python3 -I src/build.py merged.json <Open GTA 6 Map 폴더> <이 폴더>`
-3. `node src/pics.mjs <app 폴더>`로 그림을 다시 만들기(@phosphor-icons/core 필요). 어떤 이름에 어떤 그림을 쓸지는 `src/kinds.py`에 있음
-4. `python3 src/lb.py`로 app.js에 새 파일 크기 적기
-5. jsdom과 @napi-rs/canvas가 있는 폴더에서 `node src/test.mjs <app 폴더> <결과 폴더> 390 780` (끝에 dark를 붙이면 어두운 화면, 앞에 DB=1을 붙이면 저장 시험). `python3 src/shot.py <결과 폴더> <그림.png> 01-home`은 화면 배치를 어림잡아 그려 줌
+3. `python3 src/areas.py <Open GTA 6 Map 폴더> <GTA6Help 자료 폴더> <이 폴더>`로 구역 경계를 만들고 핀의 지역 이름을 맞추기(numpy, scipy, shapely 필요. build.py 다음마다 다시 실행)
+4. `node src/pics.mjs <app 폴더>`로 그림을 다시 만들기(@phosphor-icons/core 필요). 어떤 이름에 어떤 그림을 쓸지는 `src/kinds.py`에 있음
+5. `python3 src/lb.py`로 app.js에 새 파일 크기 적기
+6. jsdom과 @napi-rs/canvas가 있는 폴더에서 `node src/test.mjs <app 폴더> <결과 폴더> 390 780` (끝에 dark를 붙이면 어두운 화면, 앞에 DB=1을 붙이면 저장 시험). `python3 src/shot.py <결과 폴더> <그림.png> 01-home`은 화면 배치를 어림잡아 그려 줌
 
 ## 이용 조건
 자료마다 조건이 달라요. **성능 자료(`data/stats/`, `app/stats.json`)는 비영리로만** 쓸 수 있어요. 자세한 것은 [LICENSES.md](LICENSES.md)에 있어요. 직접 만든 코드의 라이선스는 아직 정하지 않았어요.
 
 ## 한계
+- 구역 경계는 이름 붙은 위치 5,600여 곳으로 땅을 나눈 어림이에요. 위치의 10%를 숨기고 맞혀 보니 약 92%가 맞았어요. 카운티 이름은 마을 밖에 남은 땅이에요
 - 게임에서 직접 확인하지 않은 위치예요. 공개 자료 둘을 맞춰 봤고, 틀린 자리가 있을 수 있어요
 - 실측 최고 속도, 연사 속도, 배와 비행기 성능은 대부분 없어요
 - 핀 5개는 맞는 차종을 몰라 그림이 없어요

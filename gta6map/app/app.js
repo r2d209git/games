@@ -9,7 +9,7 @@ $('#defs').innerHTML=Object.entries({...X.v,...X.w}).map(([k,s])=>`<symbol id="g
 const ic=k=>`<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const pic=(k,rare)=>`<svg class="pic${rare?' rare':''}" viewBox="0 0 120 60" aria-hidden="true"><use href="#g-${k}"/></svg>`;
 const dot=(c,k)=>`<span class="g" style="background:var(--${c})">${ic(k)}</span>`;
-let P=[],SJ=[],SK={},BYK={},IDX={},AREA=[],E=[];
+let P=[],SJ=[],SK={},BYK={},IDX={},AREA=[],E=[],ZN=[];
 // ---------- 저장 (첫 버전과 같은 자리)
 let store={found:{},ops:{},recent:[],multi:[]};
 try{Object.assign(store,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
@@ -48,7 +48,7 @@ async function cloud(){
   }catch{}
 }
 // ---------- 자료 읽기
-const got={},LB={'points.json':1971275,'base.json':935446,'stats.json':119532};
+const got={},LB={'points.json':1966913,'base.json':935446,'stats.json':119532,'areas.json':153914};
 async function load(f){
   const r=await fetch(f);if(!r.ok)throw Error(f);
   if(!r.body?.getReader)return r.json();
@@ -65,7 +65,7 @@ const face=p=>p.g0?pic(p.g0,p.h==='r'):dot(CAT[p.c].group,p.c);
 const cv=$('#map'),cx=cv.getContext('2d'),stage=$('#stage'),panel=$('#panel');
 const V={x:512,y:512,s:1},W={w:0,h:0,d:1};let minS=.2;const maxS=36;
 const col={};function colors(){const cs=getComputedStyle(document.documentElement),e=document.createElement('i');stage.append(e);
-  for(const k of['sea','shallow','land','sand','urban','park','road','hwy','edge','rail','ink','card','hot','onhot','bg','event','money','loot','collect','gear','play','wild']){e.style.color=`var(--${k})`;col[k]=getComputedStyle(e).color}e.remove();SP.clear();cache=null}
+  for(const k of['sea','shallow','land','sand','urban','park','road','hwy','edge','rail','ink','card','hot','onhot','bg','event','money','loot','collect','gear','play','wild','zone']){e.style.color=`var(--${k})`;col[k]=getComputedStyle(e).color}e.remove();SP.clear();cache=null}
 const LAY={},TILE=1280;let cache=null;const SP=new Map(),IP={};
 function build(base){
   for(const[l,rs]of base){
@@ -91,6 +91,30 @@ function paintBase(){
   if(s>1)line('main',col.road,Math.max(.8,wd(.36)));line('highway',col.hwy,Math.max(1.3,wd(.5)));
   cache={c,x:V.x,y:V.y,s:V.s,w,h:hh};
 }
+// ---------- 구역 경계: 이름 붙은 위치로 어림한 것(src/areas.py). 마우스는 올리면, 손은 빈 곳을 누르면 보인다
+let HOV=null,TAP=null,mouse=null;const tag=$('#tag'),tip=$('#tip');
+function zones(d){ZN=Object.entries(d).map(([n,o])=>{const p=new Path2D;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of o.r){for(let i=0;i<r.length;i+=2){const x=r[i],y=r[i+1];i?p.lineTo(x,y):p.moveTo(x,y);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}p.closePath()}
+  return{n,p,r:o.r,u:!!o.u,b:[x0,y0,x1,y1],a:AREA.find(a=>a.n===n)}})}
+function zoneAt(a,b){const x=(V.x+(a-W.w/2)/V.s)*8,y=(V.y+(b-W.h/2)/V.s)*8;
+  for(const z of ZN){if(x<z.b[0]||y<z.b[1]||x>z.b[2]||y>z.b[3])continue;let c=false;for(const r of z.r)for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)if((r[i+1]>y)!==(r[j+1]>y)&&x<(r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1])+r[i])c=!c;if(c)return z}
+  return null}
+const hitAt=(a,b)=>hits.find(t=>t[4]?Math.abs(t[0]-a)<t[4]&&Math.abs(t[1]-b)<18:Math.hypot(t[0]-a,t[1]-b)<t[2]+2);
+function hover(){
+  let z=null,on=null;if(mouse&&!pt.size&&VIEW==='map'){on=hitAt(...mouse);z=on?.[3].area?ZN.find(o=>o.n===on[3].area.n)||null:zoneAt(...mouse)}
+  cv.style.cursor=pt.size?'grabbing':on?'pointer':'grab';
+  if(z!==HOV){HOV=z;redraw()}
+  showTag()}
+function showTag(){
+  const c=z=>z.a?nf(z.a.c)+'곳':'',f=HOV&&HOV!==TAP?HOV:null;
+  tag.hidden=!TAP;if(TAP&&tag.dataset.n!==TAP.n){tag.dataset.n=TAP.n;tag.innerHTML=`<span><b>${h(TAP.n)}</b><small>${TAP.u?'많이 어림한 경계':'어림한 경계'}</small></span>${TAP.a?`<a class="btn p" href="#a-${TAP.a.i}">${c(TAP)} 보기</a>`:''}<button class="rb" id="tagx" aria-label="구역 표시 닫기">${ic('uix')}</button>`}
+  tip.hidden=!f;if(!f||!mouse)return;if(tip.dataset.n!==f.n){tip.dataset.n=f.n;tip.innerHTML=`<b>${h(f.n)}</b><small>${f.a?c(f)+' · ':''}어림한 경계</small>`}
+  const w=tip.offsetWidth||170,t=tip.offsetHeight||50,[x,y]=mouse;tip.style.left=Math.max(6,Math.min(W.w-w-6,x+16))+'px';tip.style.top=(y+22+t>W.h?y-t-12:y+22)+'px'}
+function pickZone(z,b){TAP=z&&z!==TAP?z:null;tag.style.top=b<96?visH()-72+'px':'';if(!store.zh&&TAP){store.zh=1;keep()}$('#hint').hidden=true;showTag();redraw()}
+tag.addEventListener('click',e=>{if(e.target.closest('#tagx'))pickZone(null);else if(e.target.closest('a'))TAP=null});
+function paintZone(g,z,soft){
+  const k=V.s/8;g.save();g.setTransform(k*W.d,0,0,k*W.d,(W.w/2-V.x*V.s)*W.d,(W.h/2-V.y*V.s)*W.d);g.lineJoin='round';
+  g.globalAlpha=soft?.1:.2;g.fillStyle=col.zone;g.fill(z.p,'evenodd');g.globalAlpha=1;
+  const w=Math.min(1,.55+V.s*.12);g.lineWidth=5.5*w/k;g.strokeStyle=col.card;g.stroke(z.p);if(z.u)g.setLineDash([9/k,7/k]);g.lineWidth=3*w/k;g.strokeStyle=col.zone;g.stroke(z.p);g.restore()}
 let shown=[],CL=null,CLz=null,hits=[],raf=0,idle=0,moving=false;
 const X0=p=>(p.X-V.x)*V.s+W.w/2,Y0=p=>(p.Y-V.y)*V.s+W.h/2;
 const homeMap=()=>!Q&&V.s<2.6;
@@ -123,6 +147,7 @@ function draw(){
   if(!cache||cache.w!==Math.ceil(W.w*1.44)||cache.h!==Math.ceil(W.h*1.44)||(!moving&&(r!==1||off>.2))||r>2.2||r<.45||off>.6)paintBase();
   const g=cx;g.setTransform(W.d,0,0,W.d,0,0);g.globalAlpha=1;g.fillStyle=col.sea;g.fillRect(0,0,W.w,W.h);
   const q=V.s/cache.s;g.drawImage(cache.c,W.w/2+(cache.x-V.x)*V.s-cache.w*q/2,W.h/2+(cache.y-V.y)*V.s-cache.h*q/2,cache.w*q,cache.h*q);
+  const qz=Q?.area&&ZN.find(z=>z.n===Q.area);if(qz&&qz!==HOV&&qz!==TAP)paintZone(g,qz,1);if(TAP&&TAP!==HOV)paintZone(g,TAP);if(HOV)paintZone(g,HOV);
   g.textAlign='center';g.textBaseline='middle';hits=[];const sel=SEL>=0?P[SEL]:null;
   if(homeMap()){ // 지역 단추
     const box=[];for(const a of AREA){const x=X0(a),y=Y0(a);if(x<0||y<0||x>W.w||y>W.h)continue;const w=a.n.length*15+22,b=[x-w/2,y-17,x+w/2,y+17];
@@ -158,18 +183,19 @@ function home0(){const v=visH();V.s=Math.min(W.w/HB.w,v/HB.h)*.98;clamp();aim(HB
 let HB={x:512,y:512,w:600,h:800};
 function size(){const r=stage.getBoundingClientRect();if(!r.width)return;W.w=r.width;W.h=r.height;W.d=Math.min(2,window.devicePixelRatio||1);cv.width=W.w*W.d;cv.height=W.h*W.d;minS=Math.min(W.w/1000,W.h/1000)*.5;SP.clear();redraw()}
 const pt=new Map();let pin=null,drag=0,lastTap=0,hold=false;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture?.(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);drag=pt.size>1?99:0;if(pt.size===2){const[a,b]=[...pt.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1])}});
-cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];
+cv.addEventListener('pointerdown',e=>{mouse=e.pointerType==='mouse'?[e.offsetX,e.offsetY]:null;if(!mouse&&HOV){HOV=null;showTag();redraw()}cv.setPointerCapture?.(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);drag=pt.size>1?99:0;if(pt.size===2){const[a,b]=[...pt.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(e.pointerType==='mouse'){mouse=[e.offsetX,e.offsetY];if(!o||drag>8)hover()}if(!o)return;const n=[e.offsetX,e.offsetY];
   if(pt.size===1){drag+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);if(drag>8){V.x-=(n[0]-o[0])/V.s;V.y-=(n[1]-o[1])/V.s;clamp();move()}pt.set(e.pointerId,n)}
   else{const A=[...pt.values()],m0=[(A[0][0]+A[1][0])/2,(A[0][1]+A[1][1])/2];pt.set(e.pointerId,n);const C=[...pt.values()],m1=[(C[0][0]+C[1][0])/2,(C[0][1]+C[1][1])/2],d=Math.hypot(C[0][0]-C[1][0],C[0][1]-C[1][1]);V.x-=(m1[0]-m0[0])/V.s;V.y-=(m1[1]-m0[1])/V.s;if(pin>0&&d>0)zoom(d/pin,m1[0],m1[1]);pin=d}});
-const up=e=>{if(!pt.has(e.pointerId))return;pt.delete(e.pointerId);if(e.type==='pointerup'&&drag<=8&&!pt.size)tap(e.offsetX,e.offsetY)};
+const up=e=>{if(!pt.has(e.pointerId))return;pt.delete(e.pointerId);if(e.type==='pointerup'&&drag<=8&&!pt.size)tap(e.offsetX,e.offsetY);if(mouse)hover()};
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){mouse=null;hover()}});
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:.0022)),e.offsetX,e.offsetY)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:.0022)),e.offsetX,e.offsetY);if(mouse)hover()},{passive:false});
 cv.addEventListener('keydown',e=>{const k=e.key,d=80/V.s;if(k==='ArrowLeft')V.x-=d;else if(k==='ArrowRight')V.x+=d;else if(k==='ArrowUp')V.y-=d;else if(k==='ArrowDown')V.y+=d;else if(k==='+'||k==='=')return zoom(1.5);else if(k==='-')return zoom(1/1.5);else return;e.preventDefault();clamp();move()});
 $('#zi').onclick=()=>zoom(2);$('#zo').onclick=()=>zoom(.5);
 function tap(a,b){
   let m=null;for(const t of hits){const d=t[4]?(Math.abs(t[0]-a)<t[4]+4&&Math.abs(t[1]-b)<24?0:99):Math.hypot(t[0]-a,t[1]-b);if(d<t[2]+10&&(!m||d<m[0]))m=[d,t[3]]}
-  if(!m){const n=Date.now();if(n-lastTap<320)zoom(2,a,b);lastTap=n;return}
+  if(!m){const n=Date.now();if(n-lastTap<320){zoom(2,a,b);lastTap=0}else{pickZone(zoneAt(a,b),b);lastTap=n}return}
   const c=m[1];if(c.area)return go('a-'+c.area.i);
   if(c.n===1)return go('p-'+pid(c.a[0]));
   const xs=c.a.map(i=>P[i].X),ys=c.a.map(i=>P[i].Y),sp=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
@@ -394,8 +420,9 @@ ${M.cats.filter(c=>n[c.id]).map(c=>`<div style="margin:12px 0"><div style="displ
 <h3>얼마나 믿을 수 있나요</h3><p>핀 ${nf(M.total)}곳은 두 공개 지도 자료를 맞춰 본 결과예요. 게임에서 직접 확인하지는 않았어요.</p>
 <dl class="facts"><dt>두 자료가 겹침</dt><dd>${nf(M.status[2])}곳</dd><dt>한 자료에만 있음</dt><dd>${nf(M.status[1])}곳</dd><dt>위치 불확실</dt><dd>${nf(M.status[0])}곳. 점선 테두리 핀</dd><dt>자리별 설명 없음</dt><dd>${nf(M.nog)}곳. 종류 공략을 대신 보여요</dd></dl>
 <h3>차량과 총기</h3><dl class="facts"><dt>희귀 차량</dt><dd>${G.v.rare}대 중 위치 ${G.v.rarePin}대, 성능 ${G.v.rareStat+G.v.rareBase}대(이 중 ${G.v.rareBase}대는 기본 모델 수치)</dd><dt>그 밖의 차량</dt><dd>기본 모델 ${G.v.modelStat}종의 성능</dd><dt>특별 총기·무기</dt><dd>${G.w.rare}개 중 위치 ${G.w.rarePin}개, 성능 ${G.w.rareStat}개</dd><dt>기본 총기</dt><dd>${G.w.models}종 중 성능 ${G.w.modelStat}종</dd><dt>그림</dt><dd>차종 ${G.pic.vk}가지와 무기 종류 ${Object.keys(X.w).length}가지를 직접 그림</dd></dl>
+<h3>구역 경계</h3><p>게임의 공식 경계가 아니에요. 구역 이름이 붙은 공개 위치 5,600여 곳을 써서 땅을 나눈 어림이에요. 이름 붙은 위치의 10%를 숨기고 맞혀 보니 92%가 맞았어요. 점선은 이름 붙은 자리가 여섯 곳이 안 돼 더 많이 어림한 구역이에요. 카운티 이름은 마을 밖에 남은 땅을 뜻해요.</p>
 <h3>빠진 것</h3><ul class="dot"><li>무작위 이벤트는 공식 목록이 없어 이것이 전부라고 말할 수 없어요.</li><li>GTA 온라인은 아직 나오지 않아 스토리 모드만 다뤄요.</li><li>실측 최고 속도와 총의 연사 속도는 믿을 만한 숫자를 찾지 못했어요.</li><li>배, 비행기, 골프 카트의 성능은 대부분 비어 있어요.</li><li>게임 속 실제 그림은 저작권이 있어 넣지 않았어요. "실제 모습 찾아보기"로 새 창에서 볼 수 있어요.</li><li>다른 공략 사이트의 지도와 표는 재사용 허락이 없어 옮기지 않았어요. 그곳에만 있는 자리는 여기 없을 수 있어요.</li></ul>
-<h3>자료 출처</h3><ul class="dot"><li>위치와 지형: Map data from ${A('https://github.com/fbritoferreira/gta6','Open GTA 6 Map (fbritoferreira)')}, ${A('https://creativecommons.org/licenses/by/4.0/deed.ko','CC BY 4.0')}. 이름과 설명을 한국어로 옮기고 다듬었어요.</li><li>위치: Location data: ${A('https://jeanropke.github.io/GTAVIMap/','GTAVIMap by jeanropke')}. 게임 권리자의 권리를 지키는 한 다시 쓸 수 있다는 GTAVIMap의 조건을 따라요.</li><li>위치와 지역 이름: Map data: ${A('https://gta6help.com/map/data/','GTA6Help')}, ${A('https://creativecommons.org/licenses/by/4.0/deed.ko','CC BY 4.0')}. GTAVIMap 자료도 여기서 받아 위 지도와 맞춰 봤어요.</li><li>성능 수치: ${A('https://thegameswiki.com/gta6/wiki/unique-weapons','The Games Wiki')}, ${A('https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko','CC BY-NC-SA 4.0')}. 이름을 한글로 옮기고 표로 다시 정리했어요. 성능 자료(stats.json)도 같은 조건으로만 다시 쓸 수 있고 돈벌이에는 못 써요.</li><li>일부 오토바이 속도: ${A('https://github.com/genus-garland/gta6-vehicles','gta6-vehicles')}, MIT.</li><li>기본 총기 가격: ${A('https://allthings.how/gta-6-best-guns-stats','All Things How')}가 적은 게임 속 상점 가격.</li><li>놓칠 수 있는 무기: ${A('https://www.powerpyx.com/gta-6-all-weapon-variants-locations/','PowerPyx')}의 안내를 확인해 우리말로 정리.</li><li>종류 아이콘: ${A('https://phosphoricons.com','Phosphor Icons')}, MIT. 차와 총 그림은 직접 그렸어요.</li></ul>
+<h3>자료 출처</h3><ul class="dot"><li>위치와 지형: Map data from ${A('https://github.com/fbritoferreira/gta6','Open GTA 6 Map (fbritoferreira)')}, ${A('https://creativecommons.org/licenses/by/4.0/deed.ko','CC BY 4.0')}. 이름과 설명을 한국어로 옮기고 다듬었어요.</li><li>위치: Location data: ${A('https://jeanropke.github.io/GTAVIMap/','GTAVIMap by jeanropke')}. 게임 권리자의 권리를 지키는 한 다시 쓸 수 있다는 GTAVIMap의 조건을 따라요.</li><li>구역 이름이 붙은 건물 위치: ${A('https://map.gtadb.org','GTA VI Landmarks Data')}, ${A('https://creativecommons.org/licenses/by/4.0/deed.ko','CC BY 4.0')}. 이것과 Open GTA 6 Map, GTA6Help의 지역 이름으로 구역 경계를 어림했어요.</li><li>위치와 지역 이름: Map data: ${A('https://gta6help.com/map/data/','GTA6Help')}, ${A('https://creativecommons.org/licenses/by/4.0/deed.ko','CC BY 4.0')}. GTAVIMap 자료도 여기서 받아 위 지도와 맞춰 봤어요.</li><li>성능 수치: ${A('https://thegameswiki.com/gta6/wiki/unique-weapons','The Games Wiki')}, ${A('https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko','CC BY-NC-SA 4.0')}. 이름을 한글로 옮기고 표로 다시 정리했어요. 성능 자료(stats.json)도 같은 조건으로만 다시 쓸 수 있고 돈벌이에는 못 써요.</li><li>일부 오토바이 속도: ${A('https://github.com/genus-garland/gta6-vehicles','gta6-vehicles')}, MIT.</li><li>기본 총기 가격: ${A('https://allthings.how/gta-6-best-guns-stats','All Things How')}가 적은 게임 속 상점 가격.</li><li>놓칠 수 있는 무기: ${A('https://www.powerpyx.com/gta-6-all-weapon-variants-locations/','PowerPyx')}의 안내를 확인해 우리말로 정리.</li><li>종류 아이콘: ${A('https://phosphoricons.com','Phosphor Icons')}, MIT. 차와 총 그림은 직접 그렸어요.</li></ul>
 <p class="src">Rockstar Games와 관계없는 팬 지도예요. 자료 기준일 2026년 12월 29일.</p>`;
 }
 // ---------- 화면 바꾸기
@@ -408,7 +435,7 @@ function route(){
   if(v!=='find'){$('#find').classList.remove('on');q.blur()}
   const full={kinds:'kinds',guide:'guide',book:'book',mine:'mine'}[v];
   if(v==='find'){$('#find').classList.add('on');if(P.length)results();return}
-  VIEW=full||'map';for(const k of['kinds','guide','book','mine'])$('#v'+k).classList.toggle('on',k===full);
+  TAP=null;VIEW=full||'map';mouse=null;hover();for(const k of['kinds','guide','book','mine'])$('#v'+k).classList.toggle('on',k===full);
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(full==='guide'?'kinds':VIEW)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(!P.length)return;
   if(full){({kinds,guide:()=>guide(r.slice(6)),book,mine})[full]();return}
@@ -428,16 +455,16 @@ document.fonts?.ready.then(()=>{SP.clear();redraw()});
 colors();
 const start=async()=>{
   try{
-    const[a,b,c]=await Promise.all([load('points.json'),load('base.json'),load('stats.json')]);
+    const[a,b,c,ar]=await Promise.all([load('points.json'),load('base.json'),load('stats.json'),load('areas.json').catch(()=>({}))]);
     P=a;SJ=c;c.forEach(j=>SK[j.id]=j);const ac={};
     P.forEach((p,i)=>{p.X=(p.x+16384)/32;p.Y=(16384-p.y)/32;IDX[p.i]=IDX[p.i.replace(':','_')]=i;if(p.k)(BYK[p.k]??=[]).push(i);(ac[p.p]??=[]).push(i);const z=AC[p.p]??={};z[p.c]=(z[p.c]||0)+1});
     const md=v=>v.sort((a,b)=>a-b)[v.length>>1];
-    AREA=Object.entries(ac).filter(([n,l])=>l.length>=8&&n!=='레오니다 외곽').map(([n,l])=>({n,c:l.length,X:md(l.map(i=>P[i].X)),Y:md(l.map(i=>P[i].Y))})).sort((a,b)=>b.c-a.c).map((a,i)=>({...a,i}));
-    build(b);index();$('#load').remove();size();shown=ids(()=>true);
+    AREA=Object.entries(ac).filter(([n,l])=>(l.length>=8||ar[n])&&n!=='레오니다 외곽').map(([n,l])=>({n,c:l.length,X:md(l.map(i=>P[i].X)),Y:md(l.map(i=>P[i].Y))})).sort((a,b)=>b.c-a.c).map((a,i)=>({...a,i}));
+    zones(ar);build(b);index();$('#load').remove();size();shown=ids(()=>true);
     const xs=P.map(p=>p.X).sort((a,b)=>a-b),ys=P.map(p=>p.Y).sort((a,b)=>a-b),n=P.length,lo=n*.004|0;
     HB={x:(xs[lo]+xs[n-1-lo])/2,y:(ys[lo]+ys[n-1-lo])/2,w:(xs[n-1-lo]-xs[lo])*1.06,h:(ys[n-1-lo]-ys[lo])*1.04};
-    homePanel();home0();route();cloud();
+    homePanel();home0();if(!store.zh&&ZN.length){const m=matchMedia('(hover:hover)').matches;$('#hint').textContent=m?'지도에 마우스를 올리면 구역 경계가 보여요':'지도의 빈 곳을 누르면 구역 경계가 보여요';$('#hint').hidden=false;setTimeout(()=>{$('#hint').hidden=true},9000)}route();cloud();
   }catch(e){$('#lt').textContent='지도 자료를 불러오지 못했어요';$('#ln').innerHTML='<button class="btn p" id="rt">다시 불러오기</button>';$('#rt').onclick=()=>{for(const k in got)delete got[k];$('#lt').textContent='지도 자료를 불러오고 있어요';prog();start()};console.error(e)}
 };start();
-window.__app={V,W,FL,store,F,C,query,tap,zoom,go,back,draw,get P(){return P},get E(){return E},get Q(){return Q},get R(){return R},get SEL(){return SEL},get shown(){return shown},get hits(){return hits},get AREA(){return AREA}};
+window.__app={V,W,FL,store,F,C,query,tap,zoom,go,back,draw,get P(){return P},get E(){return E},get Q(){return Q},get R(){return R},get SEL(){return SEL},get shown(){return shown},get hits(){return hits},get AREA(){return AREA},get ZN(){return ZN},get HOV(){return HOV},get TAP(){return TAP},zoneAt};
 }

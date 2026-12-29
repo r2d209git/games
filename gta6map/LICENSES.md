@@ -5,18 +5,24 @@
 | 파일 | 내용 | 출처 | 조건 |
 |---|---|---|---|
 | `app/base.json` | 땅, 길, 철도 | Open GTA 6 Map | CC BY 4.0 |
+| `app/areas.json` | 구역 경계 어림 | GTA VI Landmarks Data, Open GTA 6 Map, GTA6Help의 지역 이름과 위치에서 계산 | CC BY 4.0 |
 | `app/points.json`, `data/ko/` | 핀 위치, 이름, 공략 글 | Open GTA 6 Map, GTA6Help, GTAVIMap | Open GTA 6 Map과 GTA6Help에서 온 부분은 CC BY 4.0, GTAVIMap에서 온 부분은 아래의 GTAVIMap 조건 |
 | `app/stats.json`, `data/stats/` | 차량과 총기 성능, 세트, 가격 | The Games Wiki와 아래에 적은 곳 | CC BY-NC-SA 4.0 (`vehicles_mit.txt`는 MIT) |
 | `app/pics.js`의 차와 무기 그림(v, w), `src/pics.mjs` | 종류를 알아보게 직접 그린 그림 | 이 저장소 | 아직 정하지 않음 |
 | `app/pics.js`의 아이콘(i) | 종류 아이콘 | Phosphor Icons | MIT |
 | `app/index.html`, `app/app.js`, `app/meta.js`, `src/` | 직접 만든 코드와 종류별 공략 글 | 이 저장소 | 아직 정하지 않음 |
 
-`points.json`의 핀마다 `q` 값이 출처를 알려 줘요. `o`는 Open GTA 6 Map, `g`는 GTA6Help에서 받은 자료(GTAVIMap 또는 GTA6Help), `og`는 둘이 겹친 자리예요.
+`points.json`의 핀마다 `q` 값이 출처를 알려 줘요. `o`는 Open GTA 6 Map, `g`는 GTA6Help에서 받은 자료(GTAVIMap 또는 GTA6Help), `og`는 둘이 겹친 자리예요. 핀의 지역 이름(`p`)은 아래의 GTA VI Landmarks Data로 어림한 구역에 맞췄어요.
 
 ## Open GTA 6 Map
 - 표기: Map data from [Open GTA 6 Map (fbritoferreira)](https://github.com/fbritoferreira/gta6), CC BY 4.0
 - 라이선스: <https://creativecommons.org/licenses/by/4.0/> ([원본의 LICENSE](https://github.com/fbritoferreira/gta6/blob/HEAD/LICENSE))
 - 바꾼 것: 이름과 설명을 한국어로 옮기고 다듬음, 종류를 다시 나눔, 다른 자료와 위치를 맞춤, 지형 선을 단순하게 줄임
+
+## GTA VI Landmarks Data (GTADB)
+- 표기: [GTA VI Landmarks Data](https://map.gtadb.org), CC BY 4.0. GTA6Help를 거쳐 받음
+- 라이선스: <https://creativecommons.org/licenses/by/4.0/>
+- 바꾼 것: 건물 위치와 구역 이름만 써서 구역 경계를 어림하고 핀의 지역 이름을 맞춤
 
 ## GTAVIMap
 - 표기: Location data: [GTAVIMap by jeanropke](https://jeanropke.github.io/GTAVIMap/)

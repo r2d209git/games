@@ -58,6 +58,18 @@ await find('블랙 위도');d.querySelector('#fr .row').click();await wait(500);
 await hash('q-near',600);A().zoom(6);await wait(500);shot('08-near');t('돈 되는 파밍',d.querySelectorAll('#rows .row').length>0,ttl());
 const cl=A().hits.find(x=>x[3].n>1);if(cl){const s=A().V.s;A().tap(cl[0],cl[1]);await wait(400);t('묶음 누르면 확대',A().V.s>s||A().Q.id[0]==='s')}
 await hash('map');const ar=A().hits.find(x=>x[3].area);A().tap(ar[0],ar[1]);await wait(600);t('지역 단추 누르기',ttl()?.startsWith(ar[3].area.n),ttl());shot('09-arealist');
+// 구역 경계
+{await hash('map',400);const c=$('#map'),ev=(k,x,y,p)=>{const e=new w.Event(k,{bubbles:true});Object.assign(e,{pointerId:1,pointerType:p});Object.defineProperty(e,'offsetX',{value:x});Object.defineProperty(e,'offsetY',{value:y});c.dispatchEvent(e)};
+const at=n=>{const z=A().ZN.find(z=>z.n===n);return[(z.a.X-A().V.x)*A().V.s+A().W.w/2,(z.a.Y-A().V.y)*A().V.s+A().W.h/2]};
+t('구역 64곳 읽음',A().ZN.length===64,A().ZN.length);const inz=A().ZN.filter(z=>{const i=A().P.filter(p=>p.p===z.n);return i.length}).length;console.log('핀 있는 구역',inz);
+let [x,y]=at('마리아나 카운티');ev('pointermove',x,y,'mouse');t('마우스를 올리면 구역 이름',A().HOV&&!$('#tip').hidden&&$('#tip').textContent.includes(A().HOV.n),$('#tip').textContent);shot('z-hover');
+let same=0,tot=0;for(let k=0;k<400;k++){const o=A().P[(k*37)%A().P.length],z=A().zoneAt((o.X-A().V.x)*A().V.s+A().W.w/2,(o.Y-A().V.y)*A().V.s+A().W.h/2);if(z){tot++;if(z.n===o.p)same++}}t('핀의 지역과 경계가 같음',same/tot>.94,same+'/'+tot);
+ev('pointerleave',x,y,'mouse');t('마우스가 나가면 사라짐',!A().HOV&&$('#tip').hidden);
+await hash('c-safe',500);A().V.s=4;const z0=A().ZN.find(z=>z.n==='크로스타운');A().V.x=z0.a.X;A().V.y=z0.a.Y;A().draw();let e=null;for(let a=20;a<A().W.w&&!e;a+=14)for(let b=20;b<200;b+=14)if(!A().hits.some(h=>Math.hypot(h[0]-a,h[1]-b)<h[2]+14)&&A().zoneAt(a,b)){e=[a,b];break}
+const tp=(x,y)=>{ev('pointerdown',x,y,'touch');ev('pointerup',x,y,'touch')};tp(...e);t('손으로 빈 곳을 누르면 구역',A().TAP&&!$('#tag').hidden&&$('#tag a'),$('#tag').textContent);const pinned=A().TAP.n;shot('z-tap');
+ev('pointerdown',...e,'touch');ev('pointermove',e[0]+30,e[1]+30,'touch');ev('pointerup',e[0]+30,e[1]+30,'touch');t('끌어도 구역이 안 바뀜',A().TAP?.n===pinned);A().draw();
+const hp=A().hits.find(h=>h[3].n===1&&h[0]>20&&h[0]<A().W.w-20&&h[1]>20&&h[1]<A().W.h-20);if(hp){tp(hp[0],hp[1]);await wait(400);t('핀을 누르면 핀이 먼저',A().SEL>=0)}
+A().V.s=2;const zi=A().ZN.find(z=>z.n==='햄릿').a.i;await hash('a-'+zi,600);t('지역 목록에서도 경계',ttl().startsWith('햄릿'));shot('z-area')}
 for(const v of['kinds','guide-safe','guide-vehicle','guide-weapon','book','mine']){await hash(v,250);const e=$('#v'+v.split('-')[0]);t('화면 '+v,e.classList.contains('on')&&e.textContent.length>200);if(!['guide-vehicle','guide-weapon'].includes(v))shot('1-'+v)}
 await hash('kinds',200);$('#vkinds [data-m]').click();await wait(80);d.querySelector('#vkinds [data-c=safe]').click();await wait(60);d.querySelector('#vkinds [data-c=bank]').click();await wait(60);$('#vkinds [data-see]').click();await wait(500);t('여러 종류 함께',A().shown.every(i=>['safe','bank'].includes(A().P[i].c))&&A().shown.length>400,ttl());
 await hash('book',200);$('#sr').value='0';$('#sr').onchange({target:$('#sr')});$('#sm').value='2';$('#sm').onchange({target:$('#sm')});const L=()=>[...d.querySelectorAll('#sl .st')].map(x=>x.querySelector('b').textContent+' '+x.querySelector('strong').textContent);console.log('속도 순',L().slice(0,3).join(', '));
